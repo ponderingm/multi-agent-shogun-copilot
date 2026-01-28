@@ -1,5 +1,11 @@
 # multi-agent-shogun 設定ファイル
 
+# AI Agent Setting
+# claude: Claude Code (legacy)
+# copilot: GitHub Copilot CLI (new)
+agent:
+  tool: "copilot"  # copilot | claude
+
 # 言語設定
 # ja: 日本語（戦国風日本語のみ、併記なし）
 # en: 英語（戦国風日本語 + 英訳併記）
@@ -9,7 +15,8 @@ language: ja
 # スキル設定
 skill:
   # スキル保存先（生成されたスキルはここに保存）
-  save_path: "~/.claude/skills/shogun-generated/"
+  # Copilot CLI環境では ~/.copilot/skills/ を推奨
+  save_path: "~/.copilot/skills/shogun-generated/"
 
   # ローカルスキル保存先（このプロジェクト専用）
   local_path: "~/multi-agent-shogun/skills/"

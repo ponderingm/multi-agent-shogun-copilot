@@ -2,12 +2,12 @@
 
 <div align="center">
 
-**Claude Code マルチエージェント統率システム**
+**GitHub Copilot CLI マルチエージェント基盤**
 
-*コマンド1つで、8体のAIエージェントが並列稼働*
+*ハイブリッド方式：常駐型ワーカー（足軽）+ 一時召喚型傭兵（浪人）*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Claude Code](https://img.shields.io/badge/Claude-Code-blueviolet)](https://claude.ai)
+[![GitHub Copilot](https://img.shields.io/badge/GitHub-Copilot-blue)](https://github.com/features/copilot)
 [![tmux](https://img.shields.io/badge/tmux-required-green)](https://github.com/tmux/tmux)
 
 [English](README.md) | [日本語](README_ja.md)
@@ -18,13 +18,18 @@
 
 ## これは何？
 
-**multi-agent-shogun** は、複数の Claude Code インスタンスを同時に実行し、戦国時代の軍制のように統率するシステムです。
+**multi-agent-shogun** は、GitHub Copilot CLI ベースのマルチエージェント開発基盤で、戦国時代の軍制をモチーフとした階層構造を持ちます。
+
+**ハイブリッド方式（v4.1）：**
+- **足軽（Ashigaru）**: tmux常駐の8体のワーカー - API代金節約、常時待機
+- **浪人（Ronin）**: 必要時に召喚される task tool エージェント - 確実性の高いバックアップ
 
 **なぜ使うのか？**
-- 1つの命令で、8体のAIワーカーが並列で実行
-- 待ち時間なし - タスクがバックグラウンドで実行中も次の命令を出せる
+- 1つの命令で、複数のAIエージェントが並列実行
+- 待ち時間なし - 即座に委譲、次の命令をすぐ出せる
 - AIがセッションを跨いであなたの好みを記憶（Memory MCP）
 - ダッシュボードでリアルタイム進捗確認
+- コスト効率：常駐ワーカー優先、必要時のみ傭兵を召喚
 
 ```
       あなた（上様）
@@ -164,19 +169,20 @@ wsl --install
 
 | スクリプト | 用途 | 実行タイミング |
 |-----------|------|---------------|
-| `install.bat` | Windows: 初回セットアップ（WSL経由でfirst_setup.shを実行） | 初回のみ |
-| `first_setup.sh` | tmux、Node.js、Claude Code CLI をインストール | 初回のみ |
-| `shutsujin_departure.sh` | tmuxセッション作成 + Claude Code起動 + 指示書読み込み | 毎日 |
+| `install.bat` | Windows: 初回セットアップ（WSL経由でinstall_gh.shを実行） | 初回のみ |
+| `install_gh.sh` | tmux、GitHub CLI、Copilot CLI拡張 をインストール | 初回のみ |
+| `shutsujin_departure.sh` | tmuxセッション作成 + Copilot CLI起動 + 指示書読み込み | 毎日 |
 
 ### `install.bat` が自動で行うこと：
 - ✅ WSL2がインストールされているかチェック
-- ✅ Ubuntuを開いて `first_setup.sh` を実行
-- ✅ tmux、Node.js、Claude Code CLI をインストール
+- ✅ Ubuntuを開いて `install_gh.sh` を実行
+- ✅ tmux、GitHub CLI、Copilot CLI拡張 をインストール
 - ✅ 必要なディレクトリを作成
+- ✅ MCPサーバをCopilot用に設定
 
 ### `shutsujin_departure.sh` が行うこと：
 - ✅ tmuxセッションを作成（shogun + multiagent）
-- ✅ 全10エージェントでClaude Codeを起動
+- ✅ 全10エージェントでGitHub Copilot CLIを起動（v4.1: 二重send-keys方式で信頼性向上）
 - ✅ 各エージェントに指示書を自動読み込み
 - ✅ キューファイルをリセットして新しい状態に
 
@@ -195,8 +201,8 @@ wsl --install
 |------|-----------------|------|
 | WSL2 + Ubuntu | PowerShellで `wsl --install` | Windowsのみ |
 | tmux | `sudo apt install tmux` | ターミナルマルチプレクサ |
-| Node.js v20+ | `nvm install 20` | Claude Code CLIに必要 |
-| Claude Code CLI | `npm install -g @anthropic-ai/claude-code` | Anthropic公式CLI |
+| GitHub CLI | `sudo apt install gh` | GitHub公式CLI |
+| GitHub Copilot CLI | `gh extension install github/gh-copilot` | Copilot CLI拡張 |
 
 </details>
 
@@ -206,15 +212,20 @@ wsl --install
 
 どちらのオプションでも、**10体のAIエージェント**が自動起動します：
 
-| エージェント | 役割 | 数 |
-|-------------|------|-----|
-| 🏯 将軍（Shogun） | 総大将 - あなたの命令を受ける | 1 |
-| 📋 家老（Karo） | 管理者 - タスクを分配 | 1 |
-| ⚔️ 足軽（Ashigaru） | ワーカー - 並列でタスク実行 | 8 |
+| エージェント | 役割 | 数 | 種別 |
+|-------------|------|-----|------|
+| 🏯 将軍（Shogun） | 総大将 - あなたの命令を受ける | 1 | 常駐型（tmux） |
+| 📋 家老（Karo） | 管理者 - タスクを分配 | 1 | 常駐型（tmux） |
+| ⚔️ 足軽（Ashigaru） | ワーカー - 並列でタスク実行 | 8 | 常駐型（tmux） |
+| 🥷 浪人（Ronin） | 一時傭兵 - task tool エージェント | 必要時 | 一時型（サブプロセス） |
 
 tmuxセッションが作成されます：
 - `shogun` - ここに接続してコマンドを出す
-- `multiagent` - ワーカーがバックグラウンドで稼働
+- `multiagent` - 9ペイン（家老 + 足軽8体）がバックグラウンドで稼働
+
+**v4.1の改善点：**
+- 二重send-keys送信方式（2回・遅延付き）で確実なコマンド伝達
+- ハイブリッド方式：足軽優先でコスト削減、浪人バックアップで確実性担保
 
 ---
 
@@ -262,13 +273,22 @@ JavaScriptフレームワーク上位5つを調査して比較表を作成せよ
 
 ## ✨ 主な特徴
 
-### ⚡ 1. 並列実行
+### ⚡ 1. ハイブリッド並列実行（v4.1）
 
-1つの命令で最大8つの並列タスクを生成：
+**足軽（Ashigaru）** - tmux常駐型ワーカー：
+- バックグラウンドで常時稼働（起動コストなし）
+- API代金効率的（ルーチンタスク優先）
+- 全作業の80-90%を処理
+
+**浪人（Ronin）** - 一時召喚型 task tool エージェント：
+- 足軽多忙時や高信頼性が必要な場合に task tool 経由で召喚
+- クリーンなコンテキスト、完了保証
+- 任務完了後は自動解散
 
 ```
 あなた: 「5つのMCPサーバを調査せよ」
-→ 5体の足軽が同時に調査開始
+→ 家老が5体の足軽に割り当て（コスト効率的）
+→ 足軽が停滞した場合、浪人をバックアップ召喚（確実性）
 → 数時間ではなく数分で結果が出る
 ```
 
@@ -302,6 +322,11 @@ AIがあなたの好みを記憶します：
 
 エージェントはYAMLファイルで通信し、tmux send-keysで互いを起こします。
 **ポーリングループでAPIコールを浪費しません。**
+
+**v4.1: 二重Send-Keys方式：**
+- コマンドを0.5秒間隔で2回送信
+- 高負荷シナリオでの起動失敗を防止
+- 足軽側で重複コマンドを検知・無視
 
 ### 📸 5. スクリーンショット連携
 
@@ -360,13 +385,17 @@ screenshot:
 
 ### 🧠 モデル設定
 
-| エージェント | モデル | 思考モード | 理由 |
-|-------------|--------|----------|------|
-| 将軍 | Opus | 無効 | 委譲とダッシュボード更新に深い推論は不要 |
-| 家老 | デフォルト | 有効 | タスク分配には慎重な判断が必要 |
-| 足軽 | デフォルト | 有効 | 実装作業にはフル機能が必要 |
+| エージェント | デフォルトモデル | 備考 |
+|-------------|-----------------|------|
+| 将軍 | claude-sonnet-4.5 | 高レベル判断・委譲 |
+| 家老 | claude-sonnet-4.5 | タスク分配・調整 |
+| 足軽 | claude-haiku-4.5 | ルーチンタスクに最適（コスト効率） |
+| 浪人 | 設定可能 | task tool の model パラメータで上書き可 |
 
-将軍は `MAX_THINKING_TOKENS=0` で拡張思考を無効化し、高レベルな判断にはOpusの能力を維持しつつ、レイテンシとコストを削減。
+**コスト最適化：**
+- 足軽はデフォルトでHaikuを使用（コスト効率的）
+- 浪人は複雑なタスクにSonnet/Opusを使用可（modelパラメータで上書き）
+- 将軍/家老は戦略的判断にSonnetを使用
 
 ---
 
@@ -385,6 +414,7 @@ screenshot:
 2. **状態の永続化**: YAMLファイルでタスク状態を追跡可能
 3. **デバッグ容易**: 人間がYAMLを直接読んで状況把握できる
 4. **競合回避**: 各足軽に専用ファイルを割り当て
+5. **v4.1 二重送信**: 高負荷時の確実性向上（0.5秒遅延で2回送信）
 
 ### なぜ dashboard.md は家老のみが更新するのか
 
@@ -427,44 +457,72 @@ dashboard.md の「スキル化候補」に上がる
 
 ## 🔌 MCPセットアップガイド
 
-MCP（Model Context Protocol）サーバはClaudeの機能を拡張します。セットアップ方法：
+MCP（Model Context Protocol）サーバはGitHub Copilot CLIの機能を拡張します。セットアップ方法：
 
 ### MCPとは？
 
-MCPサーバはClaudeに外部ツールへのアクセスを提供します：
+MCPサーバはCopilotに外部ツールへのアクセスを提供します：
 - **Notion MCP** → Notionページの読み書き
 - **GitHub MCP** → PR作成、Issue管理
 - **Memory MCP** → セッション間で記憶を保持
+- **Playwright MCP** → ブラウザ自動操作
+- **Sequential Thinking** → 複雑な問題の段階的推論
 
 ### MCPサーバのインストール
 
-以下のコマンドでMCPサーバを追加：
+GitHub Copilot CLIでは、`~/.copilot/mcp-config.json` でMCP設定を行います。
 
-```bash
-# 1. Notion - Notionワークスペースに接続
-claude mcp add notion -e NOTION_TOKEN=your_token_here -- npx -y @notionhq/notion-mcp-server
+`install_gh.sh` を実行済みの場合、すでに設定ファイルが作成されています。手動で編集してください：
 
-# 2. Playwright - ブラウザ自動化
-claude mcp add playwright -- npx @playwright/mcp@latest
-# 注意: 先に `npx playwright install chromium` を実行してください
-
-# 3. GitHub - リポジトリ操作
-claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN=your_pat_here -- npx -y @modelcontextprotocol/server-github
-
-# 4. Sequential Thinking - 複雑な問題を段階的に思考
-claude mcp add sequential-thinking -- npx -y @modelcontextprotocol/server-sequential-thinking
-
-# 5. Memory - セッション間の長期記憶（推奨！）
-claude mcp add memory -e MEMORY_FILE_PATH="$PWD/memory/shogun_memory.jsonl" -- npx -y @modelcontextprotocol/server-memory
+```json
+{
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {
+        "MEMORY_FILE_PATH": "/absolute/path/to/multi-agent-shogun/memory/shogun_memory.jsonl"
+      }
+    },
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "your_token_here"
+      }
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "your_pat_here"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    }
+  }
+}
 ```
+
+**重要:** `MEMORY_FILE_PATH` 等のパスは必ず**絶対パス**で指定してください。
 
 ### インストール確認
 
+設定ファイルを保存した後、Copilot CLIを再起動（`exit` して再度起動）すると、ツールが認識されます。
+
 ```bash
-claude mcp list
+# Copilot CLI セッション内で
+# MCPツールは遅延ロード方式。ToolSearchで先にロード：
+ToolSearch("memory")
 ```
 
-全サーバが「Connected」ステータスで表示されるはずです。
+MCPツールが利用可能になります。
 
 ---
 
@@ -587,9 +645,9 @@ tmux attach-session -t shogun     # 接続してコマンドを出す
 ```bash
 ./shutsujin_departure.sh -s       # セッションのみ作成
 
-# 特定のエージェントでClaude Codeを手動起動
-tmux send-keys -t shogun:0 'claude --dangerously-skip-permissions' Enter
-tmux send-keys -t multiagent:0.0 'claude --dangerously-skip-permissions' Enter
+# 特定のエージェントでCopilot CLIを手動起動
+tmux send-keys -t shogun:0 'gh copilot' Enter
+tmux send-keys -t multiagent:0.0 'gh copilot' Enter
 ```
 
 **クラッシュ後の再起動：**
@@ -660,26 +718,34 @@ multi-agent-shogun/
 <details>
 <summary><b>MCPツールが動作しない？</b></summary>
 
-MCPツールは「遅延ロード」方式で、最初にロードが必要です：
+GitHub Copilot CLIは遅延ロード方式のため、MCPツールは先にロードが必要です：
 
 ```
 # 間違い - ツールがロードされていない
 mcp__memory__read_graph()  ← エラー！
 
-# 正しい - 先にロード
+# 正しい - 先にToolSearchでロード
 ToolSearch("select:mcp__memory__read_graph")
 mcp__memory__read_graph()  ← 動作！
 ```
 
+また、`~/.copilot/mcp-config.json` が絶対パスで正しく設定されているか確認してください。
+
 </details>
 
 <details>
-<summary><b>エージェントが権限を求めてくる？</b></summary>
+<summary><b>エージェントが応答しない？</b></summary>
 
-`--dangerously-skip-permissions` 付きで起動していることを確認：
+Copilot CLIが認証されているか確認：
 
 ```bash
-claude --dangerously-skip-permissions --system-prompt "..."
+gh auth status
+gh extension list
+```
+
+未認証の場合：
+```bash
+gh auth login
 ```
 
 </details>

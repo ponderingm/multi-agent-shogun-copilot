@@ -180,49 +180,60 @@ else
     fi
 fi
 
-# ============================================================
-# STEP 4: Claude Code CLI チェック
-# ============================================================
-log_step "STEP 4: Claude Code CLI チェック"
 
+# ============================================================
+# STEP 4: AI Agent CLI チェック
+# ============================================================
+log_step "STEP 4: AI Agent CLI チェック"
+
+# --- Claude Code Check ---
 if command -v claude &> /dev/null; then
-    # バージョン取得を試みる
     CLAUDE_VERSION=$(claude --version 2>/dev/null || echo "unknown")
-    log_success "Claude Code CLI がインストール済みです"
-    log_info "バージョン: $CLAUDE_VERSION"
-    RESULTS+=("Claude Code CLI: OK")
+    RESULTS+=("Claude Code CLI: OK ($CLAUDE_VERSION)")
+    log_success "Claude Code CLI がインストール済みです ($CLAUDE_VERSION)"
 else
-    log_warn "Claude Code CLI がインストールされていません"
-    echo ""
+    # Copilotがメインになるため、Claudeは必須としないが推奨メッセージを表示
+    log_info "Claude Code CLI はインストールされていません（オプション）"
+    RESULTS+=("Claude Code CLI: 未インストール")
+fi
 
-    if command -v npm &> /dev/null; then
-        echo "  インストールコマンド:"
-        echo "     npm install -g @anthropic-ai/claude-code"
-        echo ""
-        read -p "  今すぐインストールしますか? [Y/n]: " REPLY
-        REPLY=${REPLY:-Y}
-        if [[ $REPLY =~ ^[Yy]$ ]]; then
-            log_info "Claude Code CLI をインストール中..."
-            npm install -g @anthropic-ai/claude-code
+# --- GitHub Copilot CLI Check ---
+if command -v gh &> /dev/null; then
+    GH_VERSION=$(gh --version | head -n 1 | awk '{print $3}')
+    log_success "gh CLI がインストール済みです ($GH_VERSION)"
+    RESULTS+=("gh CLI: OK ($GH_VERSION)")
 
-            if command -v claude &> /dev/null; then
-                log_success "Claude Code CLI インストール完了"
-                RESULTS+=("Claude Code CLI: インストール完了")
-            else
-                log_error "インストールに失敗しました。パスを確認してください"
-                RESULTS+=("Claude Code CLI: インストール失敗")
-                HAS_ERROR=true
-            fi
+    # Check copilot extension
+    if gh extension list | grep -q "github/gh-copilot"; then
+        log_success "gh copilot 拡張機能がインストール済みです"
+        RESULTS+=("gh copilot: OK")
+        
+        # Check alias or standalone command
+        if command -v copilot &> /dev/null; then
+             log_success "copilot コマンドが利用可能です"
+             RESULTS+=("copilot command: OK")
         else
-            log_warn "インストールをスキップしました"
-            RESULTS+=("Claude Code CLI: 未インストール (スキップ)")
-            HAS_ERROR=true
+             log_warn "copilot コマンドが見つかりません（gh copilot alias s等が必要かもしれません）"
+             RESULTS+=("copilot command: 未確認")
         fi
     else
-        echo "  npm がインストールされていないため、先に Node.js をインストールしてください"
-        RESULTS+=("Claude Code CLI: 未インストール (npm必要)")
+        log_warn "gh copilot 拡張機能がインストールされていません"
+        echo "  インストールコマンド: gh extension install github/gh-copilot"
+        RESULTS+=("gh copilot: 未インストール")
         HAS_ERROR=true
     fi
+else
+    log_warn "gh CLI (GitHub CLI) がインストールされていません"
+    echo "  インストール方法 (Ubuntu):"
+    echo "    (type -p wget >/dev/null || (sudo apt update && sudo apt-get install wget -y)) \\"
+    echo "    && sudo mkdir -p -m 755 /etc/apt/keyrings \\"
+    echo "    && wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \\"
+    echo "    && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \\"
+    echo "    && echo \"deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \\"
+    echo "    && sudo apt update \\"
+    echo "    && sudo apt install gh -y"
+    RESULTS+=("gh CLI: 未インストール")
+    HAS_ERROR=true
 fi
 
 # ============================================================
@@ -249,9 +260,9 @@ for dir in "${DIRECTORIES[@]}"; do
     if [ ! -d "$SCRIPT_DIR/$dir" ]; then
         mkdir -p "$SCRIPT_DIR/$dir"
         log_info "作成: $dir/"
-        ((CREATED_COUNT++))
+        ((CREATED_COUNT+=1))
     else
-        ((EXISTED_COUNT++))
+        ((EXISTED_COUNT+=1))
     fi
 done
 
@@ -318,6 +329,27 @@ else
 fi
 
 RESULTS+=("設定ファイル: OK")
+
+# Memory MCP 設定 (Copilot用)
+if [ ! -f "$HOME/.copilot/mcp-config.json" ]; then
+    log_info "Copilot用 MCP設定 (~/.copilot/mcp-config.json) を作成中..."
+    mkdir -p "$HOME/.copilot"
+    cat > "$HOME/.copilot/mcp-config.json" << 'EOF'
+{
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"]
+    }
+  }
+}
+EOF
+    log_success "mcp-config.json を作成しました"
+    RESULTS+=("MCP設定: 作成完了")
+else
+    log_info "Copilot用 MCP設定は既に存在します"
+    RESULTS+=("MCP設定: 既存")
+fi
 
 # ============================================================
 # STEP 7: 足軽用タスク・レポートファイル初期化

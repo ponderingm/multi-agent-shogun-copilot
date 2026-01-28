@@ -1,8 +1,12 @@
 # Order file (internal use only)
 claude-shogun-orders.md
 
-# Claude Code settings
+# AI Agent settings (local configuration)
 .claude/
+.copilot/
+
+# Logs (generated during operation)
+logs/
 
 # Test outputs (generated during testing)
 test_output/

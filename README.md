@@ -2,12 +2,12 @@
 
 <div align="center">
 
-**Multi-Agent Orchestration System for Claude Code**
+**GitHub Copilot CLI Multi-Agent Framework**
 
-*One command. Eight AI agents working in parallel.*
+*Hybrid approach: Persistent workers (Ashigaru) + On-demand mercenaries (Ronin)*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Claude Code](https://img.shields.io/badge/Claude-Code-blueviolet)](https://claude.ai)
+[![GitHub Copilot](https://img.shields.io/badge/GitHub-Copilot-blue)](https://github.com/features/copilot)
 [![tmux](https://img.shields.io/badge/tmux-required-green)](https://github.com/tmux/tmux)
 
 [English](README.md) | [Japanese / 日本語](README_ja.md)
@@ -18,13 +18,18 @@
 
 ## What is this?
 
-**multi-agent-shogun** is a system that runs multiple Claude Code instances simultaneously, organized like a feudal Japanese army.
+**multi-agent-shogun** is a GitHub Copilot CLI-based multi-agent development framework, organized like a feudal Japanese military hierarchy.
+
+**Hybrid Approach (v4.1):**
+- **Ashigaru (足軽)**: 8 persistent tmux workers - API cost-effective, always ready
+- **Ronin (浪人)**: On-demand task tool agents - reliable fallback for critical tasks
 
 **Why use this?**
-- Give one command, get 8 AI workers executing in parallel
-- No waiting - you can keep giving commands while tasks run in background
+- Give one command, get parallel execution by multiple AI agents
+- No waiting - delegates immediately, you can continue giving commands
 - AI remembers your preferences across sessions (Memory MCP)
 - Real-time progress tracking via dashboard
+- Cost-efficient: Prioritizes persistent workers, summons mercenaries when needed
 
 ```
         You (The Lord)
@@ -164,19 +169,20 @@ Then restart your computer and run `install.bat` again.
 
 | Script | Purpose | When to Run |
 |--------|---------|-------------|
-| `install.bat` | Windows: First-time setup (runs first_setup.sh via WSL) | First time only |
-| `first_setup.sh` | Installs tmux, Node.js, Claude Code CLI | First time only |
-| `shutsujin_departure.sh` | Creates tmux sessions + starts Claude Code + loads instructions | Every day |
+| `install.bat` | Windows: First-time setup (runs install_gh.sh via WSL) | First time only |
+| `install_gh.sh` | Installs tmux, GitHub CLI, Copilot CLI extension | First time only |
+| `shutsujin_departure.sh` | Creates tmux sessions + starts Copilot CLI + loads instructions | Every day |
 
 ### What `install.bat` does automatically:
 - ✅ Checks if WSL2 is installed
-- ✅ Opens Ubuntu and runs `first_setup.sh`
-- ✅ Installs tmux, Node.js, and Claude Code CLI
+- ✅ Opens Ubuntu and runs `install_gh.sh`
+- ✅ Installs tmux, GitHub CLI, and Copilot CLI extension
 - ✅ Creates necessary directories
+- ✅ Configures MCP servers for Copilot
 
 ### What `shutsujin_departure.sh` does:
 - ✅ Creates tmux sessions (shogun + multiagent)
-- ✅ Launches Claude Code on all 10 agents
+- ✅ Launches GitHub Copilot CLI on all 10 agents (v4.1: dual send-keys for reliability)
 - ✅ Automatically loads instruction files for each agent
 - ✅ Resets queue files for a fresh start
 
@@ -195,8 +201,8 @@ If you prefer to install dependencies manually:
 |-------------|----------------|-------|
 | WSL2 + Ubuntu | `wsl --install` in PowerShell | Windows only |
 | tmux | `sudo apt install tmux` | Terminal multiplexer |
-| Node.js v20+ | `nvm install 20` | Required for Claude Code CLI |
-| Claude Code CLI | `npm install -g @anthropic-ai/claude-code` | Anthropic's official CLI |
+| GitHub CLI | `sudo apt install gh` | GitHub official CLI |
+| GitHub Copilot CLI | `gh extension install github/gh-copilot` | Copilot CLI extension |
 
 </details>
 
@@ -206,15 +212,20 @@ If you prefer to install dependencies manually:
 
 After running either option, **10 AI agents** will start automatically:
 
-| Agent | Role | Quantity |
-|-------|------|----------|
-| 🏯 Shogun | Commander - receives your orders | 1 |
-| 📋 Karo | Manager - distributes tasks | 1 |
-| ⚔️ Ashigaru | Workers - execute tasks in parallel | 8 |
+| Agent | Role | Quantity | Type |
+|-------|------|----------|------|
+| 🏯 Shogun | Commander - receives your orders | 1 | Persistent (tmux) |
+| 📋 Karo | Manager - distributes tasks | 1 | Persistent (tmux) |
+| ⚔️ Ashigaru | Workers - execute tasks in parallel | 8 | Persistent (tmux) |
+| 🥷 Ronin | On-demand mercenaries - task tool agents | As needed | Temporary (subprocess) |
 
 You'll see tmux sessions created:
 - `shogun` - Connect here to give commands
-- `multiagent` - Workers running in background
+- `multiagent` - 9 panes (Karo + 8 Ashigaru) running in background
+
+**v4.1 Improvements:**
+- Dual send-keys transmission (2 times with delay) for reliable command delivery
+- Hybrid approach: Ashigaru-first for cost savings, Ronin backup for reliability
 
 ---
 
@@ -262,13 +273,22 @@ Open `dashboard.md` in your editor to see real-time status:
 
 ## ✨ Key Features
 
-### ⚡ 1. Parallel Execution
+### ⚡ 1. Hybrid Parallel Execution (v4.1)
 
-One command can spawn up to 8 parallel tasks:
+**Ashigaru (足軽)** - Persistent tmux workers:
+- Always running in background (no startup cost)
+- API cost-efficient (prioritized for routine tasks)
+- Handle most workload (80-90%)
+
+**Ronin (浪人)** - On-demand task tool agents:
+- Summoned via task tool when Ashigaru are busy or task needs high reliability
+- Fresh context, guaranteed completion
+- Auto-cleanup after mission complete
 
 ```
 You: "Research 5 MCP servers"
-→ 5 Ashigaru start researching simultaneously
+→ Karo assigns to 5 Ashigaru (cost-effective)
+→ If Ashigaru stall, summons Ronin as backup (reliable)
 → Results ready in minutes, not hours
 ```
 
@@ -303,6 +323,11 @@ Session 2: AI reads memory at startup
 Agents communicate via YAML files and wake each other with tmux send-keys.
 **No API calls are wasted on polling loops.**
 
+**v4.1: Dual Send-Keys:**
+- Commands sent twice with 0.5s delay
+- Prevents missed wakeups in high-load scenarios
+- Ashigaru detects duplicate commands and ignores
+
 ### 📸 5. Screenshot Support
 
 VSCode's Claude Code extension lets you paste screenshots to explain issues. This CLI system brings the same capability:
@@ -327,13 +352,17 @@ Perfect for:
 
 ### 🧠 Model Configuration
 
-| Agent | Model | Thinking | Reason |
-|-------|-------|----------|--------|
-| Shogun | Opus | Disabled | Delegation & dashboard updates don't need deep reasoning |
-| Karo | Default | Enabled | Task distribution requires careful judgment |
-| Ashigaru | Default | Enabled | Actual implementation needs full capabilities |
+| Agent | Default Model | Notes |
+|-------|---------------|-------|
+| Shogun | claude-sonnet-4.5 | High-level judgment, delegation |
+| Karo | claude-sonnet-4.5 | Task distribution, coordination |
+| Ashigaru | claude-haiku-4.5 | Cost-efficient for routine tasks |
+| Ronin | Configurable | Can override via task tool model parameter |
 
-The Shogun uses `MAX_THINKING_TOKENS=0` to disable extended thinking, reducing latency and cost while maintaining Opus-level judgment for high-level decisions.
+**Cost Optimization:**
+- Ashigaru use Haiku by default (cost-effective)
+- Ronin can use Sonnet/Opus for complex tasks (override via model parameter)
+- Shogun/Karo use Sonnet for strategic decisions
 
 ### 📁 Context Management
 
@@ -393,6 +422,7 @@ The Shogun → Karo → Ashigaru hierarchy exists for:
 - **YAML files**: Structured communication that survives agent restarts
 - **send-keys**: Event-driven wakeups (no polling = no wasted API calls)
 - **No direct calls**: Agents can't interrupt each other or your input
+- **v4.1 dual transmission**: Sends command twice (0.5s delay) for reliability in high-load scenarios
 
 ### Why Only Karo Updates Dashboard?
 
@@ -421,44 +451,72 @@ This keeps skills **user-driven** — only what you find useful gets added.
 
 ## 🔌 MCP Setup Guide
 
-MCP (Model Context Protocol) servers extend Claude's capabilities. Here's how to set them up:
+MCP (Model Context Protocol) servers extend GitHub Copilot's capabilities. Here's how to set them up:
 
 ### What is MCP?
 
-MCP servers give Claude access to external tools:
+MCP servers give Copilot access to external tools:
 - **Notion MCP** → Read/write Notion pages
 - **GitHub MCP** → Create PRs, manage issues
 - **Memory MCP** → Remember things across sessions
+- **Playwright MCP** → Browser automation
+- **Sequential Thinking** → Step-by-step reasoning
 
 ### Installing MCP Servers
 
-Run these commands to add MCP servers:
+GitHub Copilot CLI uses `~/.copilot/mcp-config.json` for MCP configuration.
 
-```bash
-# 1. Notion - Connect to your Notion workspace
-claude mcp add notion -e NOTION_TOKEN=your_token_here -- npx -y @notionhq/notion-mcp-server
+If you ran `install_gh.sh`, the config file is already created. Edit it manually:
 
-# 2. Playwright - Browser automation
-claude mcp add playwright -- npx @playwright/mcp@latest
-# Note: Run `npx playwright install chromium` first
-
-# 3. GitHub - Repository operations
-claude mcp add github -e GITHUB_PERSONAL_ACCESS_TOKEN=your_pat_here -- npx -y @modelcontextprotocol/server-github
-
-# 4. Sequential Thinking - Step-by-step reasoning for complex problems
-claude mcp add sequential-thinking -- npx -y @modelcontextprotocol/server-sequential-thinking
-
-# 5. Memory - Long-term memory across sessions (Recommended!)
-claude mcp add memory -e MEMORY_FILE_PATH="$PWD/memory/shogun_memory.jsonl" -- npx -y @modelcontextprotocol/server-memory
+```json
+{
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {
+        "MEMORY_FILE_PATH": "/absolute/path/to/multi-agent-shogun/memory/shogun_memory.jsonl"
+      }
+    },
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "your_token_here"
+      }
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "your_pat_here"
+      }
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    }
+  }
+}
 ```
+
+**Important:** Use absolute paths for file paths like `MEMORY_FILE_PATH`.
 
 ### Verify Installation
 
+After editing the config, restart Copilot CLI (`exit` and restart). Then use:
+
 ```bash
-claude mcp list
+# In Copilot CLI session
+# MCP tools are deferred-load. Use ToolSearch to load them first:
+ToolSearch("memory")
 ```
 
-You should see all servers with "Connected" status.
+You should see MCP tools available.
 
 ---
 
@@ -581,9 +639,9 @@ tmux attach-session -t shogun     # Connect to give commands
 ```bash
 ./shutsujin_departure.sh -s       # Create sessions only
 
-# Manually start Claude Code on specific agents
-tmux send-keys -t shogun:0 'claude --dangerously-skip-permissions' Enter
-tmux send-keys -t multiagent:0.0 'claude --dangerously-skip-permissions' Enter
+# Manually start Copilot CLI on specific agents
+tmux send-keys -t shogun:0 'gh copilot' Enter
+tmux send-keys -t multiagent:0.0 'gh copilot' Enter
 ```
 
 **Restart After Crash:**
@@ -641,26 +699,34 @@ multi-agent-shogun/
 <details>
 <summary><b>MCP tools not working?</b></summary>
 
-MCP tools are "deferred" and need to be loaded first:
+GitHub Copilot CLI uses deferred-load for MCP tools. Load them first:
 
 ```
 # Wrong - tool not loaded
 mcp__memory__read_graph()  ← Error!
 
-# Correct - load first
+# Correct - load first with ToolSearch
 ToolSearch("select:mcp__memory__read_graph")
 mcp__memory__read_graph()  ← Works!
 ```
 
+Also ensure `~/.copilot/mcp-config.json` is properly configured with absolute paths.
+
 </details>
 
 <details>
-<summary><b>Agents asking for permissions?</b></summary>
+<summary><b>Agents not responding?</b></summary>
 
-Make sure to start with `--dangerously-skip-permissions`:
+Check if Copilot CLI is authenticated:
 
 ```bash
-claude --dangerously-skip-permissions --system-prompt "..."
+gh auth status
+gh extension list
+```
+
+If not authenticated:
+```bash
+gh auth login
 ```
 
 </details>

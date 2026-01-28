@@ -1,11 +1,13 @@
 # multi-agent-shogun システム構成
 
-> **Version**: 1.0.0
-> **Last Updated**: 2026-01-27
+> **Version**: 3.0.0 (サブエージェント方式)
+> **Last Updated**: 2026-01-28
 
 ## 概要
-multi-agent-shogunは、Claude Code + tmux を使ったマルチエージェント並列開発基盤である。
+multi-agent-shogunは、GitHub Copilot CLI のサブエージェント機能を使ったマルチエージェント並列開発基盤である。
 戦国時代の軍制をモチーフとした階層構造で、複数のプロジェクトを並行管理できる。
+
+**v3.0の変更点**: 足軽を tmux ペインから task ツール（サブエージェント）に変更。Copilot CLI 完全対応。
 
 ## コンパクション復帰時（全エージェント必須）
 
@@ -15,12 +17,12 @@ multi-agent-shogunは、Claude Code + tmux を使ったマルチエージェン�
 2. **対応する instructions を読む**:
    - shogun → instructions/shogun.md
    - karo (multiagent:0.0) → instructions/karo.md
-   - ashigaru (multiagent:0.1-8) → instructions/ashigaru.md
+   - ashigaru → サブエージェント（instructions/ashigaru.md は参考用）
 3. **禁止事項を確認してから作業開始**
 
 summaryの「次のステップ」を見てすぐ作業してはならぬ。まず自分が誰かを確認せよ。
 
-## 階層構造
+## 階層構造（v3.0）
 
 ```
 上様（人間 / The Lord）
@@ -28,24 +30,31 @@ summaryの「次のステップ」を見てすぐ作業してはならぬ。ま�
   ▼ 指示
 ┌──────────────┐
 │   SHOGUN     │ ← 将軍（プロジェクト統括）
-│   (将軍)     │
+│   (将軍)     │    tmux shogun:0
 └──────┬───────┘
-       │ YAMLファイル経由
+       │ YAML経由
        ▼
 ┌──────────────┐
-│    KARO      │ ← 家老（タスク管理・分配）
-│   (家老)     │
+│    KARO      │ ← 家老（タスク管理・実行）
+│   (家老)     │    tmux multiagent:0.0
 └──────┬───────┘
-       │ YAMLファイル経由
+       │ task ツール呼び出し
        ▼
-┌───┬───┬───┬───┬───┬───┬───┬───┐
-│A1 │A2 │A3 │A4 │A5 │A6 │A7 │A8 │ ← 足軽（実働部隊）
-└───┴───┴───┴───┴───┴───┴───┴───┘
+┌────────────────────────────────────┐
+│  ASHIGARU (サブエージェント)       │
+│  ┌───┐ ┌───┐ ┌───┐ ┌───┐         │
+│  │ 1 │ │ 2 │ │ 3 │ │...│  動的起動│
+│  └───┘ └───┘ └───┘ └───┘         │
+└────────────────────────────────────┘
+   ↓ 結果をYAMLに保存
+queue/reports/ashigaru{N}_report.yaml
 ```
 
-## 通信プロトコル
+**重要**: 足軽は tmux ペインではなく、家老が task ツールで起動するサブエージェント。
 
-### イベント駆動通信（YAML + send-keys）
+## 通信プロトコル（v3.0）
+
+### サブエージェント方式（YAML + task ツール）
 - ポーリング禁止（API代金節約のため）
 - 指示・報告内容はYAMLファイルに書く
 - 通知は tmux send-keys で相手を起こす（必ず Enter を使用、C-m 禁止）

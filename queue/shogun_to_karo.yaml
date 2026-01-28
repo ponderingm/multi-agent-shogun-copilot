@@ -1,1 +1,480 @@
-queue: []
+queue:
+  - id: cmd_003
+    timestamp: "2026-01-28T17:00:35"
+    command: "【最優先】サブエージェント方式への移行設計・実装"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    description: |
+      殿より承認あり：足軽をサブエージェント（task ツール）方式に変更する。
+      
+      【背景】
+      Copilot CLI は tmux send-keys での自動起動に対応していない。
+      このため、足軽を tmux ペインで運用する方式は断念する。
+      
+      【新アーキテクチャ】
+      - 将軍（SHOGUN）: 人間が操作する Copilot CLI セッション（tmux shogun:0）
+      - 家老（KARO）: タスク管理エージェント（tmux multiagent:0）
+      - 足軽（ASHIGARU）: 家老が task ツールで起動するサブエージェント（仮想）
+      
+      【実装タスク】
+      1. **アーキテクチャ設計書作成**
+         - docs/architecture_v2.md を作成
+         - 新旧比較、移行手順、メリット・デメリット記載
+      
+      2. **instructions/karo.md 改訂**
+         - tmux send-keys 部分を削除
+         - task ツール使用方法を追加
+         - 並列実行の制御方法（task は並列安全）
+         - 結果の集約・dashboard.md 更新方法
+      
+      3. **動作検証**
+         - 実際に task ツールで3つのエージェントを並列起動
+         - 結果を集約して dashboard.md に反映
+         - 問題があれば修正
+      
+      4. **CLAUDE.md 更新**
+         - 新アーキテクチャの説明を追記
+         - 足軽 = サブエージェント であることを明記
+      
+      【重要】
+      - 足軽1-8 の tmux ペインは今後使用しない（削除は保留）
+      - queue/tasks/*.yaml も使用しない（削除は保留）
+      - queue/reports/*.yaml は引き続き使用（タスク結果を一時保存）
+      
+      完了後、dashboard.md に報告し、実際に新方式でタスクを実行して見せよ。
+  
+  - id: cmd_004
+    timestamp: "2026-01-28T17:06:11"
+    command: "【追加要件】動的足軽召喚と進捗可視化機能の実装"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    description: |
+      殿より新たな御下命あり。cmd_003 に以下の要件を追加せよ。
+      
+      【要件1】動的足軽召喚システム
+      - 足軽の人数を固定8人から可変に変更
+      - 家老がタスクの性質を判断し、必要な人数を決定
+      - 簡単なタスク → 足軽1人
+      - 複雑なタスク → 家老が分割して複数召喚（1〜8人、または制限なし）
+      - instructions/karo.md に判断基準を記載
+      
+      【要件2】作業ログ機能（殿が進捗を眺められる）
+      - logs/karo_activity.log に家老の活動記録を書き込む
+      - 記録内容:
+        * タスク受領時刻
+        * 足軽召喚決定（何人、どのタスク）
+        * 足軽からの結果受領
+        * dashboard.md 更新完了
+      - 殿が `tail -f logs/karo_activity.log` で監視可能
+      
+      【要件3】dashboard.md リアルタイム進捗セクション
+      - 新セクション「📡 リアルタイム進捗」を追加
+      - 内容:
+        * 現在召喚中の足軽数
+        * 各足軽の担当タスク名
+        * 各足軽の状態（作業中/完了待ち）
+      - 家老が足軽を召喚したらすぐ更新、結果を受け取ったら即反映
+      
+      【実装優先度】
+      cmd_003 の基本実装 → cmd_004 の追加機能
+      
+      全て完了後、dashboard.md に報告し、実際に動作デモを見せよ。
+  
+  - id: cmd_005
+    timestamp: "2026-01-28T17:10:26"
+    command: "GitHub Copilot SDK 調査と実装への反映"
+    project: multi-agent-shogun
+    priority: high
+    status: pending
+    description: |
+      殿より参考資料の御指摘あり。
+      
+      【参考資料】
+      https://github.com/github/copilot-sdk.git
+      
+      【調査内容】
+      1. **リポジトリ構造の確認**
+         - どのようなマルチエージェント実装をしているか
+         - task ツールの活用方法
+         - エージェント間通信の方法
+      
+      2. **ベストプラクティスの抽出**
+         - 我々の実装で改善できる点
+         - 参考にすべきパターン
+         - 採用すべきライブラリ・ツール
+      
+      3. **現在の実装との比較**
+         - docs/copilot-sdk-comparison.md を作成
+         - 類似点・相違点
+         - 改善提案
+      
+      4. **実装への反映**
+         - 有用な手法があれば取り入れる
+         - instructions/ や architecture に追記
+      
+      【調査方法】
+      - 足軽を1-2人召喚してリポジトリを調査
+      - 重要ファイル（README, examples, architecture docs）を精読
+      - コード例があれば検証
+      
+      完了後、dashboard.md に報告せよ。
+  
+  - id: cmd_006
+    timestamp: "2026-01-28T17:24:41"
+    command: "【重要】浪人システムの設計・実装"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    description: |
+      殿より新方針が下された。アーキテクチャを以下に変更せよ。
+      
+      【新体制】
+      - **足軽（ASHIGARU）**: tmux ペイン常駐の実働部隊（メイン）
+      - **浪人（RONIN）**: task ツールで召喚される一時傭兵（フォールバック）
+      
+      【浪人システムの設計】
+      
+      1. **役割定義**
+         - 足軽 = Copilot CLI が常駐する tmux ペイン（multiagent:0.1-8）
+         - 浪人 = task ツールで動的召喚されるサブエージェント
+         - 足軽が応答しない/失敗した時に浪人を召喚
+      
+      2. **フォールバック機構**
+         家老の判断基準:
+         ```
+         タスク割当 → 足軽に send-keys
+           ↓
+         30秒待機
+           ↓
+         応答なし？ → 浪人召喚（task ツール）
+           ↓
+         浪人が実行 → 結果を dashboard.md に反映
+         ```
+      
+      3. **ネーミング変更**
+         - 既存の「足軽を召喚」→「浪人を召喚」に表現変更
+         - dashboard.md の「召喚中の足軽」→「召喚中の浪人」
+         - logs/karo_activity.log の記録も「浪人」に統一
+      
+      4. **実装タスク**
+         
+         a. **instructions/karo.md 改訂**
+            - 足軽と浪人の役割を明確化
+            - フォールバック判断基準を記載
+            - 浪人召喚時の手順を追加
+         
+         b. **dashboard.md テンプレート更新**
+            - 「📡 リアルタイム進捗」を改訂
+            - 足軽の状態と浪人の状態を分離表示
+            ```
+            | 足軽ID | 状態 | 担当任務 |
+            | 浪人ID | 状態 | 担当任務 |
+            ```
+         
+         c. **CLAUDE.md / docs/architecture_v2.md 更新**
+            - 新体制（足軽 + 浪人）の説明追加
+            - フォールバック機構の図解
+         
+         d. **ログ記録の改訂**
+            - logs/karo_activity.log の記録形式変更
+            - 足軽への割当と浪人召喚を区別
+      
+      5. **動作デモ**
+         以下のシナリオで検証:
+         - シナリオ1: 足軽が正常応答 → 足軽が処理
+         - シナリオ2: 足軽が無応答 → 浪人召喚
+         - シナリオ3: 複雑タスク → 最初から浪人召喚（複数並列）
+      
+      【重要な設計方針】
+      - 足軽は「定住」、浪人は「一時雇用」
+      - 足軽が使えるなら優先的に使う（API代金節約）
+      - 浪人は確実性が必要な時に召喚
+      - 両者の使い分けは家老の裁量
+      
+      完了後、dashboard.md に報告し、動作デモを実施せよ。
+  
+  - id: cmd_007
+    timestamp: "2026-01-28T17:28:51"
+    command: "【緊急】家老→足軽 通信失敗の根本原因調査"
+    project: multi-agent-shogun
+    priority: urgent
+    status: pending
+    description: |
+      殿より鋭いご指摘あり。
+      
+      【問題の所在】
+      - 将軍 → 家老: 通信正常（send-keys で確実に起動）
+      - 家老 → 足軽: 通信失敗（send-keys しても応答なし）
+      
+      **なぜ同じ send-keys なのに家老→足軽だけ失敗するのか？**
+      
+      【調査内容】
+      
+      1. **技術的差異の特定**
+         a. 将軍→家老の成功要因
+            - tmux ペイン構成の違い（shogun:0 vs multiagent:0）
+            - Copilot CLI の起動方法の違い
+            - プロンプト状態の違い
+         
+         b. 家老→足軽の失敗要因
+            - 同じ multiagent セッション内でのペイン間通信
+            - Copilot CLI の入力待機状態の検証
+            - send-keys が実際に届いているか確認
+      
+      2. **実験的検証**
+         以下を試して動作を観察:
+         
+         実験1: 将軍から足軽1に直接 send-keys
+         ```bash
+         tmux send-keys -t multiagent:0.1 'テストメッセージ'
+         tmux send-keys -t multiagent:0.1 Enter
+         ```
+         → 動作するか？
+         
+         実験2: 家老ペインから自分自身に send-keys
+         ```bash
+         tmux send-keys -t multiagent:0.0 'セルフテスト'
+         tmux send-keys -t multiagent:0.0 Enter
+         ```
+         → 動作するか？
+         
+         実験3: 足軽ペインの状態確認
+         ```bash
+         tmux capture-pane -t multiagent:0.1 -p
+         tmux list-panes -t multiagent -F "#{pane_index}: #{pane_active} #{pane_in_mode}"
+         ```
+         → 入力可能状態か？
+      
+      3. **Copilot CLI の仕様調査**
+         - Copilot CLI は send-keys による入力をどう処理するか
+         - 対話モードの状態遷移
+         - 入力バッファの仕組み
+         - 同一セッション内ペイン間通信の特殊性
+      
+      4. **根本原因の特定**
+         - 技術的制約（Copilot CLI の仕様）
+         - tmux の設定問題
+         - ペイン間通信の設計ミス
+         - その他
+      
+      5. **解決策の提示**
+         - 原因に応じた対処方法
+         - 代替通信方式の検討
+         - 設定変更で解決可能か
+      
+      【成果物】
+      - docs/communication-debug-report.md
+        * 実験結果の詳細
+        * 根本原因の分析
+        * 解決策の提案
+      - dashboard.md に調査結果を報告
+      
+      【重要】
+      これは浪人システム設計の前提知識となる。
+      足軽を活用できる可能性を最大限探れ。
+      
+      完了後、dashboard.md に報告せよ。
+
+  - id: cmd_008
+    timestamp: "2026-01-28T17:40:42"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    description: |
+      殿より「改善が出来そう GO！」の御下命あり。
+      
+      調査結果より、家老→足軽の通信は「失敗」ではなく「遅延」と判明。
+      以下の改善策を即座に実装せよ。
+      
+      【実装する改善策】
+      
+      1. タイムアウト時間延長: 30秒 → 60秒
+      2. 状態確認の改善: 10秒ごとに Thinking/Effecting をチェック
+      3. タスク複雑度判定: 簡単→足軽、複雑→浪人
+      4. ハイブリッド方式最適化
+      
+      【検証シナリオ】
+      - シナリオA: 簡単なタスク → 足軽処理
+      - シナリオB: 複雑なタスク → 浪人召喚
+      - シナリオC: 不明なタスク → 足軽試行→浪人
+      
+      完了後、実際に足軽を使ってデモを実施せよ。
+
+  - id: cmd_009
+    timestamp: "2026-01-28T17:44:47"
+    command: "【緊急修正】家老→足軽のsend-keys にEnterが欠落"
+    project: multi-agent-shogun
+    priority: urgent
+    status: pending
+    description: |
+      殿より致命的なバグ指摘あり。
+      
+      【問題】
+      家老が足軽に send-keys するとき、Enterを送っていない。
+      
+      【原因】
+      将軍は2回に分けて送信（メッセージ + Enter）しているが、
+      家老はその方式を実装していない。
+      
+      【緊急修正内容】
+      
+      1. instructions/karo.md に send-keys ルール追加
+         shogun.md と同じ方式を採用:
+         ```yaml
+         send_keys_to_ashigaru:
+           method: two_bash_calls
+           reason: "1回のBash呼び出しでEnterが正しく解釈されない"
+           correct_method: |
+             # 1回目: メッセージ送信
+             tmux send-keys -t multiagent:0.{N} 'メッセージ'
+             # 2回目: Enter送信
+             tmux send-keys -t multiagent:0.{N} Enter
+         ```
+      
+      2. 既存の足軽呼び出しコードを全て修正
+         - 1回で済ませている箇所を2回に分ける
+         - workflow セクションの説明も更新
+      
+      3. 動作検証
+         - 修正後、実際に足軽にタスクを送って確認
+         - 足軽が即座に反応することを確認
+      
+      この修正により、足軽の応答時間が劇的に改善されるはず。
+      
+      完了後、dashboard.md に報告し、デモを実施せよ。
+
+  - id: cmd_010
+    timestamp: "2026-01-28T17:52:15"
+    command: "【最終仕上げ】GitHub Push準備作業"
+    project: multi-agent-shogun
+    priority: high
+    status: pending
+    description: |
+      殿より「フォーク→GitHub Push」の御意向あり。
+      
+      【作業項目】
+      
+      1. Claude参照の完全削除
+         - config/settings.yaml の save_path 修正
+         - README.md から Claude Code 記述削除
+         - セットアップスクリプトから claude コマンド削除
+         - CLAUDE.md をリネーム（COPILOT.md?）
+      
+      2. README.md の全面改訂
+         - タイトル: 「Copilot CLI マルチエージェント基盤」
+         - 特徴: ハイブリッド方式（足軽+浪人）を前面に
+         - セットアップ手順: Copilot CLI専用
+         - 動作要件: GitHub Copilot CLI
+      
+      3. ドキュメント整備
+         - docs/migration-from-claude.md を作成（移行ガイド）
+         - docs/getting-started.md を作成（初心者向け）
+         - スクリーンショット追加（dashboard.md等）
+      
+      4. Git準備
+         - .gitignore 調整（logs/, queue/reports/ 除外）
+         - git add で追加するファイル選定
+         - コミットメッセージ案作成
+      
+      5. 最終動作テスト
+         - 足軽8人全員の動作確認
+         - 浪人召喚の動作確認
+         - ハイブリッド動作の実証
+      
+      完了後、dashboard.md に報告し、殿にコミット・Push準備完了を報告せよ。
+
+  - id: cmd_011
+    timestamp: "2026-01-28T17:54:55"
+    command: "【訂正】殿が新リポジトリをフォーク作成される"
+    project: multi-agent-shogun
+    priority: urgent
+    status: pending
+    description: |
+      殿より訂正あり。
+      
+      【変更点】
+      - 既存のリモート（yohey-w/multi-agent-shogun）には Push しない
+      - 殿が新たにフォークしたリポジトリを作成される
+      - 家老は「コミット準備」まで実施
+      - git remote 設定・Push は殿が実施
+      
+      【cmd_010の修正】
+      以下の点を変更せよ：
+      
+      1. Git準備の範囲変更
+         ❌ 削除: git remote の変更作業
+         ❌ 削除: git push の実施
+         ✅ 追加: git status の整理
+         ✅ 追加: コミットメッセージ案の作成
+         ✅ 追加: 変更ファイルリストの整理
+      
+      2. 最終成果物
+         - 全ての変更をステージング準備完了状態にする
+         - コミットメッセージ案を作成（dashboard.md に記載）
+         - 変更サマリを作成（何を変更したか一覧）
+         - 「殿がフォーク→git remote add→git push」を待つ状態
+      
+      3. README.mdの記載調整
+         - リポジトリURL部分は「YOUR_GITHUB_USERNAME」等に
+         - フォーク後に殿が書き換える前提
+      
+      cmd_010を上記内容に修正して続行せよ。
+
+  - id: cmd_012
+    timestamp: "2026-01-28T17:58:45"
+    command: "【確定】新リポジトリへのリモート設定とPush準備"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    description: |
+      殿より新リポジトリURLのご提供あり。
+      
+      【新リポジトリ】
+      https://github.com/ponderingm/multi-agent-shogun-copilot.git
+      
+      【実施内容】
+      
+      1. cmd_010/cmd_011の作業を完了させる
+         - Claude参照削除
+         - README.md改訂（新リポジトリURL反映）
+         - ドキュメント整備
+         - 最終テスト
+      
+      2. Git リモート設定
+         ```bash
+         # 旧リモートを削除
+         git remote remove origin
+         
+         # 新リモートを追加
+         git remote add origin https://github.com/ponderingm/multi-agent-shogun-copilot.git
+         
+         # 確認
+         git remote -v
+         ```
+      
+      3. 変更をコミット
+         ```bash
+         git add .
+         git commit -m "feat: Migrate from Claude Code to GitHub Copilot CLI
+         
+         - Implement hybrid architecture (Ashigaru + Ronin)
+         - Add dynamic agent summoning system
+         - Fix send-keys communication (2-step method)
+         - Add real-time progress dashboard
+         - Complete documentation for Copilot CLI
+         - Remove all Claude Code references
+         
+         Architecture v4.1: Fully operational with Copilot CLI"
+         ```
+      
+      4. Push準備確認
+         - git status で clean 状態確認
+         - コミット履歴確認
+         - 殿にPush準備完了を報告
+      
+      【重要】
+      git push は殿のご確認後、殿または家老が実施。
+      
+      完了後、dashboard.md に「Push準備完了」を報告せよ。

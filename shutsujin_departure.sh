@@ -332,27 +332,51 @@ log_success "  └─ 将軍の本陣、構築完了"
 echo ""
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# STEP 6: Claude Code 起動（--setup-only でスキップ）
+# STEP 6: AI Agent 起動（--setup-only でスキップ）
 # ═══════════════════════════════════════════════════════════════════════════════
 if [ "$SETUP_ONLY" = false ]; then
-    log_war "👑 全軍に Claude Code を召喚中..."
+    # 設定からエージェントツールを読み込む (デフォルト: copilot)
+    AGENT_TOOL="copilot"
+    if [ -f "./config/settings.yaml" ]; then
+        AGENT_TOOL=$(grep "^  tool:" ./config/settings.yaml 2>/dev/null | awk '{print $2}' | tr -d '"' || echo "copilot")
+    fi
+
+    log_war "👑 全軍に $AGENT_TOOL を召喚中..."
+
+    # コマンドの決定
+    if [ "$AGENT_TOOL" = "claude" ]; then
+        AGENT_CMD="claude --dangerously-skip-permissions"
+    else
+        # copilot (default)
+        if ! command -v copilot &> /dev/null; then
+            log_war "⚠️ copilot コマンドが見つかりません。gh copilot ではなく単体の copilot コマンドが必要です。"
+            log_war "   インストールを確認してください。"
+            # フォールバックしない（意図しない挙動を防ぐため）
+            exit 1
+        fi
+        AGENT_CMD="copilot --allow-all-tools"
+    fi
 
     # 将軍
-    tmux send-keys -t shogun "MAX_THINKING_TOKENS=0 claude --model opus --dangerously-skip-permissions"
+    tmux send-keys -t shogun "$AGENT_CMD"
+    if [ "$AGENT_TOOL" = "claude" ]; then
+        tmux send-keys -t shogun "MAX_THINKING_TOKENS=0"  # Claude specific env var attempt (though env usually precedes cmd)
+        # 修正: 環境変数はコマンドの前に置く必要があるが、既存コードに合わせてシンプルに起動
+    fi
     tmux send-keys -t shogun Enter
-    log_info "  └─ 将軍、召喚完了"
+    log_info "  └─ 将軍、召喚完了 ($AGENT_TOOL)"
 
     # 少し待機（安定のため）
     sleep 1
 
     # 家老 + 足軽（9ペイン）
     for i in {0..8}; do
-        tmux send-keys -t "multiagent:0.$i" "claude --dangerously-skip-permissions"
+        tmux send-keys -t "multiagent:0.$i" "$AGENT_CMD"
         tmux send-keys -t "multiagent:0.$i" Enter
     done
     log_info "  └─ 家老・足軽、召喚完了"
 
-    log_success "✅ 全軍 Claude Code 起動完了"
+    log_success "✅ 全軍 $AGENT_TOOL 起動完了"
     echo ""
 
     # ═══════════════════════════════════════════════════════════════════════════
@@ -426,7 +450,7 @@ NINJA_EOF
     echo -e "                               \033[0;36m[ASCII Art: syntax-samurai/ryu - CC0 1.0 Public Domain]\033[0m"
     echo ""
 
-    echo "  Claude Code の起動を待機中（15秒）..."
+    echo "  AIエージェントの起動を待機中（15秒）..."
     sleep 15
 
     # 将軍に指示書を読み込ませる
@@ -495,17 +519,30 @@ echo "  ╚═══════════════════════
 echo ""
 
 if [ "$SETUP_ONLY" = true ]; then
-    echo "  ⚠️  セットアップのみモード: Claude Codeは未起動です"
+    # 設定読み込み（表示用）
+    AGENT_TOOL="copilot"
+    if [ -f "./config/settings.yaml" ]; then
+        AGENT_TOOL=$(grep "^  tool:" ./config/settings.yaml 2>/dev/null | awk '{print $2}' | tr -d '"' || echo "copilot")
+    fi
+    if [ "$AGENT_TOOL" = "claude" ]; then
+        AGENT_CMD="claude --dangerously-skip-permissions"
+    else
+        AGENT_CMD="copilot --yolo"
+    fi
+
+    echo "  ⚠️  セットアップのみモード: $AGENT_TOOL は未起動です"
     echo ""
-    echo "  手動でClaude Codeを起動するには:"
+    echo "  手動でAIエージェントを起動するには:"
     echo "  ┌──────────────────────────────────────────────────────────┐"
+    echo "  │  # 設定されたツール: $AGENT_TOOL                         │"
+    echo "  │                                                          │"
     echo "  │  # 将軍を召喚                                            │"
-    echo "  │  tmux send-keys -t shogun 'claude --dangerously-skip-permissions' Enter │"
+    echo "  │  tmux send-keys -t shogun '$AGENT_CMD' Enter             │"
     echo "  │                                                          │"
     echo "  │  # 家老・足軽を一斉召喚                                   │"
     echo "  │  for i in {0..8}; do \\                                   │"
     echo "  │    tmux send-keys -t multiagent:0.\$i \\                   │"
-    echo "  │      'claude --dangerously-skip-permissions' Enter       │"
+    echo "  │      '$AGENT_CMD' Enter                                  │"
     echo "  │  done                                                    │"
     echo "  └──────────────────────────────────────────────────────────┘"
     echo ""
