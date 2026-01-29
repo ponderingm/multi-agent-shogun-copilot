@@ -387,6 +387,13 @@ if [ "$SETUP_ONLY" = false ]; then
     # コマンドの決定
     if [ "$AGENT_TOOL" = "claude" ]; then
         AGENT_CMD="claude --dangerously-skip-permissions"
+    elif [ "$AGENT_TOOL" = "gemini" ]; then
+        # Check for Node.js
+        if ! command -v node &> /dev/null; then
+            log_war "⚠️ node コマンドが見つかりません。Gemini CLI には Node.js (v20+) が必要です。"
+            exit 1
+        fi
+        AGENT_CMD="npx -y @google/gemini-cli"
     else
         # copilot (default)
         if ! command -v copilot &> /dev/null; then
@@ -569,6 +576,8 @@ if [ "$SETUP_ONLY" = true ]; then
     fi
     if [ "$AGENT_TOOL" = "claude" ]; then
         AGENT_CMD="claude --dangerously-skip-permissions"
+    elif [ "$AGENT_TOOL" = "gemini" ]; then
+        AGENT_CMD="npx -y @google/gemini-cli"
     else
         AGENT_CMD="copilot --yolo"
     fi

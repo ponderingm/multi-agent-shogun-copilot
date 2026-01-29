@@ -142,32 +142,41 @@ if command -v node &> /dev/null; then
     NODE_VERSION=$(node -v)
     log_success "Node.js がインストール済みです ($NODE_VERSION)"
 
-    # バージョンチェック（18以上推奨）
+    # バージョンチェック（20以上推奨 for Gemini CLI）
     NODE_MAJOR=$(echo $NODE_VERSION | cut -d'.' -f1 | tr -d 'v')
-    if [ "$NODE_MAJOR" -lt 18 ]; then
-        log_warn "Node.js 18以上を推奨します（現在: $NODE_VERSION）"
-        RESULTS+=("Node.js: OK (v$NODE_MAJOR - 要アップグレード推奨)")
+    if [ "$NODE_MAJOR" -lt 20 ]; then
+        log_warn "Node.js 20以上を推奨します（現在: $NODE_VERSION）- Gemini CLI利用には必須です"
+        RESULTS+=("Node.js: OK (v$NODE_MAJOR - Gemini利用時はv20以上に要アップグレード)")
     else
         RESULTS+=("Node.js: OK ($NODE_VERSION)")
     fi
 else
-    log_warn "Node.js がインストールされていません"
-    echo ""
-    echo "  Node.js のインストール方法（推奨: nvm を使用）:"
-    echo ""
-    echo "  1. nvm をインストール:"
-    echo "     curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash"
-    echo ""
-    echo "  2. ターミナルを再起動後:"
-    echo "     nvm install 20"
-    echo "     nvm use 20"
-    echo ""
-    echo "  または、直接インストール（Ubuntu）:"
-    echo "     curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -"
-    echo "     sudo apt-get install -y nodejs"
-    echo ""
-    RESULTS+=("Node.js: 未インストール")
-    HAS_ERROR=true
+    log_warn "Node.js がインストールされていません。自動インストールを試みます..."
+    
+    # curl check
+    if ! command -v curl &> /dev/null; then
+        sudo apt-get update && sudo apt-get install -y curl
+    fi
+
+    # Install Node.js v20 via nodesource
+    log_info "Node.js v20 セットアップスクリプトを取得中..."
+    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+    
+    log_info "Node.js インストール中..."
+    sudo apt-get install -y nodejs
+
+    if command -v node &> /dev/null; then
+        NODE_VERSION=$(node -v)
+        log_success "Node.js インストール成功 ($NODE_VERSION)"
+        RESULTS+=("Node.js: インストール完了 ($NODE_VERSION)")
+    else
+        log_error "Node.js のインストールに失敗しました"
+        echo "  手動でインストールしてください:"
+        echo "  curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -"
+        echo "  sudo apt-get install -y nodejs"
+        RESULTS+=("Node.js: インストール失敗")
+        HAS_ERROR=true
+    fi
 fi
 
 # npm チェック
@@ -203,24 +212,13 @@ if command -v gh &> /dev/null; then
     log_success "gh CLI がインストール済みです ($GH_VERSION)"
     RESULTS+=("gh CLI: OK ($GH_VERSION)")
 
-    # Check copilot extension
-    if gh extension list | grep -q "github/gh-copilot"; then
-        log_success "gh copilot 拡張機能がインストール済みです"
-        RESULTS+=("gh copilot: OK")
-        
-        # Check alias or standalone command
-        if command -v copilot &> /dev/null; then
-             log_success "copilot コマンドが利用可能です"
-             RESULTS+=("copilot command: OK")
-        else
-             log_warn "copilot コマンドが見つかりません（gh copilot alias s等が必要かもしれません）"
-             RESULTS+=("copilot command: 未確認")
-        fi
+    # Check copilot command (Standalone)
+    if command -v copilot &> /dev/null; then
+            log_success "copilot コマンドが利用可能です"
+            RESULTS+=("copilot command: OK")
     else
-        log_warn "gh copilot 拡張機能がインストールされていません"
-        echo "  インストールコマンド: gh extension install github/gh-copilot"
-        RESULTS+=("gh copilot: 未インストール")
-        HAS_ERROR=true
+            log_info "copilot コマンドは見つかりません（Gemini利用時は不要）"
+            RESULTS+=("copilot command: なし")
     fi
 else
     log_warn "gh CLI (GitHub CLI) がインストールされていません"
@@ -234,6 +232,16 @@ else
     echo "    && sudo apt install gh -y"
     RESULTS+=("gh CLI: 未インストール")
     HAS_ERROR=true
+fi
+
+# --- Google Gemini CLI Check ---
+if npm list -g @google/gemini-cli >/dev/null 2>&1 || command -v gemini &> /dev/null; then
+    GEMINI_VERSION="Installed"
+    log_success "Google Gemini CLI がインストール済みです"
+    RESULTS+=("Gemini CLI: OK")
+else
+    log_info "Google Gemini CLI は未インストールですが、npx で実行可能です（Node.js v20+ 必須）"
+    RESULTS+=("Gemini CLI: npx実行 (Node.js v20+ 必須)")
 fi
 
 # ============================================================

@@ -10,8 +10,9 @@
 agent:
   # 使用するAIツール
   # copilot: GitHub Copilot CLI (推奨)
+  # gemini: Google Gemini CLI (npx @google/gemini-cli)
   # claude: Claude Code (legacy)
-  tool: "copilot"
+  tool: "gemini"
   
   # エージェント階層構成
   hierarchy:

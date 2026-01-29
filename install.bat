@@ -6,6 +6,7 @@ echo.
 echo.
 echo   ==========================================================
 echo      multi-agent-shogun - Auto Installer                  
+echo      (Supports: GitHub Copilot, Gemini CLI)
 echo      全自動セットアップ                                   
 echo   ==========================================================
 echo.
