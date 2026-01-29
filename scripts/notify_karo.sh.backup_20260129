@@ -1,0 +1,43 @@
+#!/bin/bash
+# ============================================================
+# notify_karo.sh - 将軍から家老への確実な通知スクリプト
+# ============================================================
+# 
+# 用途:
+#   queue/shogun_to_karo.yaml に指示を書いた後、
+#   家老（multiagent:1.1）に確実にメッセージを送って起こす
+#
+# 使用例:
+#   bash scripts/notify_karo.sh
+#   または
+#   bash scripts/notify_karo.sh "カスタムメッセージ"
+#
+# 仕様（v4.1: 2回の C-m 送信方式 + 延長待機）:
+#   - Copilot CLI は専用の入力インターフェース
+#   - 1回目の C-m: 入力欄にテキストを入れる
+#   - 1.0秒待機: 入力処理を待つ（v4.1: 0.2→1.0秒に延長）
+#   - 2回目の C-m: 入力を確定してメッセージを送信（キューに追加）
+# ============================================================
+
+TARGET_PANE="multiagent:1.1"
+DEFAULT_MESSAGE="queue/shogun_to_karo.yaml に新しい指示がある。確認して実行せよ。"
+MESSAGE="${1:-$DEFAULT_MESSAGE}"
+
+# ターゲットペインが存在するか確認
+if ! tmux list-panes -t "$TARGET_PANE" &>/dev/null; then
+    echo "エラー: ペイン $TARGET_PANE が存在しません" >&2
+    exit 1
+fi
+
+# メッセージ送信（2段階方式）
+# 1. テキストを入力欄に送る
+tmux send-keys -t "$TARGET_PANE" "$MESSAGE" C-m
+
+# 2. スリープ（Copilot CLI の入力処理を待つ）
+# v4.1: 0.2秒では処理が間に合わないため1.0秒に延長
+sleep 1.0
+
+# 3. Enter を送ってメッセージを確定（キューに追加）
+tmux send-keys -t "$TARGET_PANE" C-m
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] 家老に通知完了: $MESSAGE"

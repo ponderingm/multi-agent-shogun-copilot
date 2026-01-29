@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 echo "Installing dependencies..."
 type -p curl >/dev/null || (sudo apt update && sudo apt install curl -y)

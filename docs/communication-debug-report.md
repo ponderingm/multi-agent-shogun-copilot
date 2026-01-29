@@ -22,8 +22,8 @@
 
 **手順**:
 ```bash
-tmux send-keys -t multiagent:0.1 '【実験1】家老から足軽1へのテストメッセージでござる'
-tmux send-keys -t multiagent:0.1 Enter
+tmux send-keys -t multiagent:1.2 '【実験1】家老から足軽1へのテストメッセージでござる'
+tmux send-keys -t multiagent:1.2 Enter
 ```
 
 **結果**: ✅ **成功**
@@ -35,8 +35,8 @@ tmux send-keys -t multiagent:0.1 Enter
 
 **手順**:
 ```bash
-tmux send-keys -t multiagent:0.2 '【実験2】足軽2への通信テスト'
-tmux send-keys -t multiagent:0.2 Enter
+tmux send-keys -t multiagent:1.3 '【実験2】足軽2への通信テスト'
+tmux send-keys -t multiagent:1.3 Enter
 ```
 
 **結果**: ✅ **成功（処理中）**
@@ -129,7 +129,7 @@ tmux list-panes -t multiagent
 
 | 要因 | 説明 |
 |------|------|
-| **別セッション** | shogun:0 と multiagent:0.0 は独立 |
+| **別セッション** | shogun:0 と multiagent:1.1 は独立 |
 | **リソース独立** | CPU/メモリが競合しない |
 | **シンプルな指示** | "確認せよ" だけ |
 | **即座理解** | YAMLファイル読むだけ |
@@ -138,7 +138,7 @@ tmux list-panes -t multiagent
 
 | 要因 | 説明 |
 |------|------|
-| **同一セッション** | multiagent:0.0-8 が同じセッション |
+| **同一セッション** | multiagent:1.1-9 が同じセッション |
 | **リソース共有** | CPU/メモリを競合 |
 | **複雑な指示** | "ファイル確認して実行せよ" |
 | **処理ステップ多** | 読込 + 解釈 + 判断 + 実行 |
@@ -222,7 +222,7 @@ check_ashigaru_status() {
 }
 
 # 使用例
-status=$(check_ashigaru_status "multiagent:0.1")
+status=$(check_ashigaru_status "multiagent:1.2")
 if [ "$status" = "processing" ]; then
   # さらに待機
   sleep 20
@@ -324,7 +324,7 @@ fallback:
 ### 足軽（常駐部隊）
 | 足軽ID | 状態 | 担当任務 | 処理状況 | ペイン |
 |--------|------|----------|----------|--------|
-| ashigaru1 | ⏳ 処理中 | タスクA | Thinking... | multiagent:0.1 |
+| ashigaru1 | ⏳ 処理中 | タスクA | Thinking... | multiagent:1.2 |
 ```
 
 **処理状況** 列を追加して、Thinking/Ready を表示

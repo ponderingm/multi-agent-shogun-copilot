@@ -1,0 +1,33 @@
+# プロジェクト設定テンプレート
+# config/projects.yaml に追加するプロジェクトの標準フォーマット
+
+projects:
+  - id: null            # 必須: プロジェクト識別子（英数字とアンダースコア、ハイフンのみ）
+    name: null          # 必須: プロジェクト名（日本語可）
+    path: null          # 必須: プロジェクトのパス（絶対パス推奨）
+    priority: null      # 必須: 優先度（critical | high | normal | low）
+    status: null        # 必須: ステータス（active | inactive | archived | planning）
+    
+    # 任意フィールド
+    notion_url: null    # Notion連携URL
+    github_url: null    # GitHubリポジトリURL
+    
+    description: |      # プロジェクト説明（複数行可）
+      プロジェクトの目的、概要を記載。
+      
+      【主要機能】
+      - 機能1
+      - 機能2
+      
+      【技術スタック】
+      - 言語/フレームワーク
+    
+    team: []            # チームメンバー（任意）
+    
+    dependencies: []    # 依存プロジェクト（任意）
+    
+    tags: []            # タグ（任意、例: ["backend", "api", "python"]）
+    
+    deadline: null      # 期限（ISO8601形式、任意）
+    
+    notes: null         # 補足情報（任意）

@@ -1,0 +1,21 @@
++ set -e
++++ dirname ./shutsujin_departure.sh
+++ cd .
+++ pwd
++ SCRIPT_DIR=/mnt/c/Users/PC-311/Documents/GitHub/multi-agent-shogun
++ cd /mnt/c/Users/PC-311/Documents/GitHub/multi-agent-shogun
++ LANG_SETTING=ja
++ '[' -f ./config/settings.yaml ']'
+++ grep '^language:' ./config/settings.yaml
+++ awk '{print $2}'
++ LANG_SETTING=$'ja\r'
++ SETUP_ONLY=false
++ OPEN_TERMINAL=false
++ [[ 1 -gt 0 ]]
++ case $1 in
++ SETUP_ONLY=true
++ shift
++ [[ 0 -gt 0 ]]
++ show_battle_cry
++ clea
+./shutsujin_departure.sh: line 93: clea: command not found

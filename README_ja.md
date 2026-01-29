@@ -330,7 +330,7 @@ AIがあなたの好みを記憶します：
 
 ### 📸 5. スクリーンショット連携
 
-VSCode拡張のClaude Codeはスクショを貼り付けて事象を説明できます。このCLIシステムでも同等の機能を実現：
+VSCode拡張のGitHub Copilot CLIはスクショを貼り付けて事象を説明できます。このCLIシステムでも同等の機能を実現：
 
 ```
 # config/settings.yaml でスクショフォルダを設定
@@ -538,7 +538,7 @@ MCPツールが利用可能になります。
 2. 家老が割り当て:
    - 足軽1: GitHub Copilotを調査
    - 足軽2: Cursorを調査
-   - 足軽3: Claude Codeを調査
+   - 足軽3: GitHub Copilot CLIを調査
    - 足軽4: Codeiumを調査
    - 足軽5: Amazon CodeWhispererを調査
 3. 5体が同時に調査
@@ -589,7 +589,7 @@ language: en   # 日本語 + 英訳併記
 │                │                                                    │
 │                ├── tmuxのチェック/インストール                        │
 │                ├── Node.js v20+のチェック/インストール (nvm経由)       │
-│                └── Claude Code CLIのチェック/インストール             │
+│                └── GitHub Copilot CLI CLIのチェック/インストール             │
 │                                                                     │
 ├─────────────────────────────────────────────────────────────────────┤
 │                      毎日の起動（毎日実行）                           │
@@ -603,7 +603,7 @@ language: en   # 日本語 + 英訳併記
 │      │                                                              │
 │      ├──▶ キューファイルとダッシュボードをリセット                     │
 │      │                                                              │
-│      └──▶ 全エージェントでClaude Codeを起動                          │
+│      └──▶ 全エージェントでGitHub Copilot CLIを起動                          │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -614,10 +614,10 @@ language: en   # 日本語 + 英訳併記
 <summary><b>shutsujin_departure.sh オプション</b>（クリックで展開）</summary>
 
 ```bash
-# デフォルト: フル起動（tmuxセッション + Claude Code起動）
+# デフォルト: フル起動（tmuxセッション + GitHub Copilot CLI起動）
 ./shutsujin_departure.sh
 
-# セッションセットアップのみ（Claude Code起動なし）
+# セッションセットアップのみ（GitHub Copilot CLI起動なし）
 ./shutsujin_departure.sh -s
 ./shutsujin_departure.sh --setup-only
 
@@ -647,7 +647,7 @@ tmux attach-session -t shogun     # 接続してコマンドを出す
 
 # 特定のエージェントでCopilot CLIを手動起動
 tmux send-keys -t shogun:0 'gh copilot' Enter
-tmux send-keys -t multiagent:0.0 'gh copilot' Enter
+tmux send-keys -t multiagent:1.1 'gh copilot' Enter
 ```
 
 **クラッシュ後の再起動：**
@@ -706,7 +706,7 @@ multi-agent-shogun/
 │
 ├── memory/                   # Memory MCP保存場所
 ├── dashboard.md              # リアルタイム状況一覧
-└── CLAUDE.md                 # Claude用プロジェクトコンテキスト
+└── COPILOT.md                 # GitHub Copilot CLI用プロジェクトコンテキスト
 ```
 
 </details>

@@ -1,480 +1,2023 @@
 queue:
-  - id: cmd_003
-    timestamp: "2026-01-28T17:00:35"
-    command: "【最優先】サブエージェント方式への移行設計・実装"
+  - id: cmd_001
+    timestamp: "2026-01-29T13:26:58"
+    command: "ドキュメントの整備を行え"
+    project: multi-agent-shogun
+    priority: high
+    status: completed
+  
+  - id: cmd_002
+    timestamp: "2026-01-29T13:32:52"
+    command: "tmuxペイン番号の不整合を修正せよ"
     project: multi-agent-shogun
     priority: critical
-    status: pending
-    description: |
-      殿より承認あり：足軽をサブエージェント（task ツール）方式に変更する。
-      
-      【背景】
-      Copilot CLI は tmux send-keys での自動起動に対応していない。
-      このため、足軽を tmux ペインで運用する方式は断念する。
-      
-      【新アーキテクチャ】
-      - 将軍（SHOGUN）: 人間が操作する Copilot CLI セッション（tmux shogun:0）
-      - 家老（KARO）: タスク管理エージェント（tmux multiagent:0）
-      - 足軽（ASHIGARU）: 家老が task ツールで起動するサブエージェント（仮想）
-      
-      【実装タスク】
-      1. **アーキテクチャ設計書作成**
-         - docs/architecture_v2.md を作成
-         - 新旧比較、移行手順、メリット・デメリット記載
-      
-      2. **instructions/karo.md 改訂**
-         - tmux send-keys 部分を削除
-         - task ツール使用方法を追加
-         - 並列実行の制御方法（task は並列安全）
-         - 結果の集約・dashboard.md 更新方法
-      
-      3. **動作検証**
-         - 実際に task ツールで3つのエージェントを並列起動
-         - 結果を集約して dashboard.md に反映
-         - 問題があれば修正
-      
-      4. **CLAUDE.md 更新**
-         - 新アーキテクチャの説明を追記
-         - 足軽 = サブエージェント であることを明記
-      
-      【重要】
-      - 足軽1-8 の tmux ペインは今後使用しない（削除は保留）
-      - queue/tasks/*.yaml も使用しない（削除は保留）
-      - queue/reports/*.yaml は引き続き使用（タスク結果を一時保存）
-      
-      完了後、dashboard.md に報告し、実際に新方式でタスクを実行して見せよ。
+    status: completed
+  
+  - id: cmd_003
+    timestamp: "2026-01-29T14:00:52"
+    command: "tmux通信の全面検証を実施せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: completed
   
   - id: cmd_004
-    timestamp: "2026-01-28T17:06:11"
-    command: "【追加要件】動的足軽召喚と進捗可視化機能の実装"
+    timestamp: "2026-01-29T14:09:42"
+    command: "Claude Code v1.1.0の知見継承状況を評価せよ"
     project: multi-agent-shogun
-    priority: critical
+    priority: high
     status: pending
-    description: |
-      殿より新たな御下命あり。cmd_003 に以下の要件を追加せよ。
-      
-      【要件1】動的足軽召喚システム
-      - 足軽の人数を固定8人から可変に変更
-      - 家老がタスクの性質を判断し、必要な人数を決定
-      - 簡単なタスク → 足軽1人
-      - 複雑なタスク → 家老が分割して複数召喚（1〜8人、または制限なし）
-      - instructions/karo.md に判断基準を記載
-      
-      【要件2】作業ログ機能（殿が進捗を眺められる）
-      - logs/karo_activity.log に家老の活動記録を書き込む
-      - 記録内容:
-        * タスク受領時刻
-        * 足軽召喚決定（何人、どのタスク）
-        * 足軽からの結果受領
-        * dashboard.md 更新完了
-      - 殿が `tail -f logs/karo_activity.log` で監視可能
-      
-      【要件3】dashboard.md リアルタイム進捗セクション
-      - 新セクション「📡 リアルタイム進捗」を追加
-      - 内容:
-        * 現在召喚中の足軽数
-        * 各足軽の担当タスク名
-        * 各足軽の状態（作業中/完了待ち）
-      - 家老が足軽を召喚したらすぐ更新、結果を受け取ったら即反映
-      
-      【実装優先度】
-      cmd_003 の基本実装 → cmd_004 の追加機能
-      
-      全て完了後、dashboard.md に報告し、実際に動作デモを見せよ。
   
   - id: cmd_005
-    timestamp: "2026-01-28T17:10:26"
-    command: "GitHub Copilot SDK 調査と実装への反映"
+    timestamp: "2026-01-29T14:16:32"
+    command: "ドキュメント整備を実行せよ【殿承認済み】"
     project: multi-agent-shogun
-    priority: high
-    status: pending
-    description: |
-      殿より参考資料の御指摘あり。
-      
-      【参考資料】
-      https://github.com/github/copilot-sdk.git
-      
-      【調査内容】
-      1. **リポジトリ構造の確認**
-         - どのようなマルチエージェント実装をしているか
-         - task ツールの活用方法
-         - エージェント間通信の方法
-      
-      2. **ベストプラクティスの抽出**
-         - 我々の実装で改善できる点
-         - 参考にすべきパターン
-         - 採用すべきライブラリ・ツール
-      
-      3. **現在の実装との比較**
-         - docs/copilot-sdk-comparison.md を作成
-         - 類似点・相違点
-         - 改善提案
-      
-      4. **実装への反映**
-         - 有用な手法があれば取り入れる
-         - instructions/ や architecture に追記
-      
-      【調査方法】
-      - 足軽を1-2人召喚してリポジトリを調査
-      - 重要ファイル（README, examples, architecture docs）を精読
-      - コード例があれば検証
-      
-      完了後、dashboard.md に報告せよ。
+    priority: critical
+    status: completed
   
   - id: cmd_006
-    timestamp: "2026-01-28T17:24:41"
-    command: "【重要】浪人システムの設計・実装"
+    timestamp: "2026-01-29T14:18:10"
+    command: "【緊急バグ修正】notify_karo.sh の送信確定問題を修正せよ"
     project: multi-agent-shogun
     priority: critical
-    status: pending
-    description: |
-      殿より新方針が下された。アーキテクチャを以下に変更せよ。
-      
-      【新体制】
-      - **足軽（ASHIGARU）**: tmux ペイン常駐の実働部隊（メイン）
-      - **浪人（RONIN）**: task ツールで召喚される一時傭兵（フォールバック）
-      
-      【浪人システムの設計】
-      
-      1. **役割定義**
-         - 足軽 = Copilot CLI が常駐する tmux ペイン（multiagent:0.1-8）
-         - 浪人 = task ツールで動的召喚されるサブエージェント
-         - 足軽が応答しない/失敗した時に浪人を召喚
-      
-      2. **フォールバック機構**
-         家老の判断基準:
-         ```
-         タスク割当 → 足軽に send-keys
-           ↓
-         30秒待機
-           ↓
-         応答なし？ → 浪人召喚（task ツール）
-           ↓
-         浪人が実行 → 結果を dashboard.md に反映
-         ```
-      
-      3. **ネーミング変更**
-         - 既存の「足軽を召喚」→「浪人を召喚」に表現変更
-         - dashboard.md の「召喚中の足軽」→「召喚中の浪人」
-         - logs/karo_activity.log の記録も「浪人」に統一
-      
-      4. **実装タスク**
-         
-         a. **instructions/karo.md 改訂**
-            - 足軽と浪人の役割を明確化
-            - フォールバック判断基準を記載
-            - 浪人召喚時の手順を追加
-         
-         b. **dashboard.md テンプレート更新**
-            - 「📡 リアルタイム進捗」を改訂
-            - 足軽の状態と浪人の状態を分離表示
-            ```
-            | 足軽ID | 状態 | 担当任務 |
-            | 浪人ID | 状態 | 担当任務 |
-            ```
-         
-         c. **CLAUDE.md / docs/architecture_v2.md 更新**
-            - 新体制（足軽 + 浪人）の説明追加
-            - フォールバック機構の図解
-         
-         d. **ログ記録の改訂**
-            - logs/karo_activity.log の記録形式変更
-            - 足軽への割当と浪人召喚を区別
-      
-      5. **動作デモ**
-         以下のシナリオで検証:
-         - シナリオ1: 足軽が正常応答 → 足軽が処理
-         - シナリオ2: 足軽が無応答 → 浪人召喚
-         - シナリオ3: 複雑タスク → 最初から浪人召喚（複数並列）
-      
-      【重要な設計方針】
-      - 足軽は「定住」、浪人は「一時雇用」
-      - 足軽が使えるなら優先的に使う（API代金節約）
-      - 浪人は確実性が必要な時に召喚
-      - 両者の使い分けは家老の裁量
-      
-      完了後、dashboard.md に報告し、動作デモを実施せよ。
+    status: completed
   
   - id: cmd_007
-    timestamp: "2026-01-28T17:28:51"
-    command: "【緊急】家老→足軽 通信失敗の根本原因調査"
+    timestamp: "2026-01-29T14:24:59"
+    command: "不足ドキュメントを作成せよ"
     project: multi-agent-shogun
-    priority: urgent
-    status: pending
-    description: |
-      殿より鋭いご指摘あり。
+    priority: high
+    status: in_progress
+    details: |
+      【殿の御下命】不足しているドキュメントを作成せよ。
       
-      【問題の所在】
-      - 将軍 → 家老: 通信正常（send-keys で確実に起動）
-      - 家老 → 足軽: 通信失敗（send-keys しても応答なし）
+      【作成対象】
+      1. リリースノート (docs/RELEASE_NOTES.md)
+         - v1.0（Claude Code版）の概要
+         - v2.0の変更点
+         - v3.0（Copilot CLI移植版）の変更点
+         - v4.0-v4.1の変更点
+         - 既知の問題と制約
       
-      **なぜ同じ send-keys なのに家老→足軽だけ失敗するのか？**
+      2. 操作マニュアル (docs/USER_GUIDE.md)
+         - 初回セットアップ手順
+         - 日常的な起動・終了方法
+         - 基本的な指示の出し方
+         - dashboard.md の見方
+         - トラブル時の対処法
       
-      【調査内容】
+      3. トラブルシューティングガイド (docs/TROUBLESHOOTING.md)
+         - よくある問題と解決策
+         - tmux通信が動かない場合
+         - ペインが応答しない場合
+         - YAMLが読み込まれない場合
+         - MCPが動かない場合
+         - ログの確認方法
       
-      1. **技術的差異の特定**
-         a. 将軍→家老の成功要因
-            - tmux ペイン構成の違い（shogun:0 vs multiagent:0）
-            - Copilot CLI の起動方法の違い
-            - プロンプト状態の違い
-         
-         b. 家老→足軽の失敗要因
-            - 同じ multiagent セッション内でのペイン間通信
-            - Copilot CLI の入力待機状態の検証
-            - send-keys が実際に届いているか確認
+      【作成方針】
+      - 初心者でも分かりやすい説明
+      - 具体的なコマンド例を含める
+      - スクリーンショットは不要（テキストのみ）
+      - 戦国風の口調は不要（通常の技術文書として）
       
-      2. **実験的検証**
-         以下を試して動作を観察:
-         
-         実験1: 将軍から足軽1に直接 send-keys
-         ```bash
-         tmux send-keys -t multiagent:0.1 'テストメッセージ'
-         tmux send-keys -t multiagent:0.1 Enter
-         ```
-         → 動作するか？
-         
-         実験2: 家老ペインから自分自身に send-keys
-         ```bash
-         tmux send-keys -t multiagent:0.0 'セルフテスト'
-         tmux send-keys -t multiagent:0.0 Enter
-         ```
-         → 動作するか？
-         
-         実験3: 足軽ペインの状態確認
-         ```bash
-         tmux capture-pane -t multiagent:0.1 -p
-         tmux list-panes -t multiagent -F "#{pane_index}: #{pane_active} #{pane_in_mode}"
-         ```
-         → 入力可能状態か？
-      
-      3. **Copilot CLI の仕様調査**
-         - Copilot CLI は send-keys による入力をどう処理するか
-         - 対話モードの状態遷移
-         - 入力バッファの仕組み
-         - 同一セッション内ペイン間通信の特殊性
-      
-      4. **根本原因の特定**
-         - 技術的制約（Copilot CLI の仕様）
-         - tmux の設定問題
-         - ペイン間通信の設計ミス
-         - その他
-      
-      5. **解決策の提示**
-         - 原因に応じた対処方法
-         - 代替通信方式の検討
-         - 設定変更で解決可能か
+      【実行方法】
+      - 浪人を2-3名使用して並行作成
+      - 既存ドキュメント（README, CLAUDE.md等）との整合性確保
+      - 完了後、dashboard.md に報告
       
       【成果物】
-      - docs/communication-debug-report.md
-        * 実験結果の詳細
-        * 根本原因の分析
-        * 解決策の提案
-      - dashboard.md に調査結果を報告
-      
-      【重要】
-      これは浪人システム設計の前提知識となる。
-      足軽を活用できる可能性を最大限探れ。
-      
-      完了後、dashboard.md に報告せよ。
-
+      - docs/RELEASE_NOTES.md
+      - docs/USER_GUIDE.md
+      - docs/TROUBLESHOOTING.md
+  
   - id: cmd_008
-    timestamp: "2026-01-28T17:40:42"
+    timestamp: "2026-01-29T15:05:47"
+    command: "tmuxの右クリック動作を無効化せよ"
     project: multi-agent-shogun
-    priority: critical
-    status: pending
-    description: |
-      殿より「改善が出来そう GO！」の御下命あり。
+    priority: high
+    status: completed
+    details: |
+      【殿の御下命】右クリックでtmuxが分割するのは不便。設定を書き換えよ。
       
-      調査結果より、家老→足軽の通信は「失敗」ではなく「遅延」と判明。
-      以下の改善策を即座に実装せよ。
-      
-      【実装する改善策】
-      
-      1. タイムアウト時間延長: 30秒 → 60秒
-      2. 状態確認の改善: 10秒ごとに Thinking/Effecting をチェック
-      3. タスク複雑度判定: 簡単→足軽、複雑→浪人
-      4. ハイブリッド方式最適化
-      
-      【検証シナリオ】
-      - シナリオA: 簡単なタスク → 足軽処理
-      - シナリオB: 複雑なタスク → 浪人召喚
-      - シナリオC: 不明なタスク → 足軽試行→浪人
-      
-      完了後、実際に足軽を使ってデモを実施せよ。
-
+      【完了】unbind -n MouseDown3Pane で右クリック無効化済み
+  
   - id: cmd_009
-    timestamp: "2026-01-28T17:44:47"
-    command: "【緊急修正】家老→足軽のsend-keys にEnterが欠落"
-    project: multi-agent-shogun
-    priority: urgent
-    status: pending
-    description: |
-      殿より致命的なバグ指摘あり。
-      
-      【問題】
-      家老が足軽に send-keys するとき、Enterを送っていない。
-      
-      【原因】
-      将軍は2回に分けて送信（メッセージ + Enter）しているが、
-      家老はその方式を実装していない。
-      
-      【緊急修正内容】
-      
-      1. instructions/karo.md に send-keys ルール追加
-         shogun.md と同じ方式を採用:
-         ```yaml
-         send_keys_to_ashigaru:
-           method: two_bash_calls
-           reason: "1回のBash呼び出しでEnterが正しく解釈されない"
-           correct_method: |
-             # 1回目: メッセージ送信
-             tmux send-keys -t multiagent:0.{N} 'メッセージ'
-             # 2回目: Enter送信
-             tmux send-keys -t multiagent:0.{N} Enter
-         ```
-      
-      2. 既存の足軽呼び出しコードを全て修正
-         - 1回で済ませている箇所を2回に分ける
-         - workflow セクションの説明も更新
-      
-      3. 動作検証
-         - 修正後、実際に足軽にタスクを送って確認
-         - 足軽が即座に反応することを確認
-      
-      この修正により、足軽の応答時間が劇的に改善されるはず。
-      
-      完了後、dashboard.md に報告し、デモを実施せよ。
-
-  - id: cmd_010
-    timestamp: "2026-01-28T17:52:15"
-    command: "【最終仕上げ】GitHub Push準備作業"
+    timestamp: "2026-01-29T15:10:52"
+    command: "tmuxの日本語IME入力を改善せよ"
     project: multi-agent-shogun
     priority: high
     status: pending
-    description: |
-      殿より「フォーク→GitHub Push」の御意向あり。
+    details: |
+      【殿の御下命】tmuxで日本語IMEを使用すると入力欄の表示がずれて使いづらい。改善せよ。
       
-      【作業項目】
+      【問題】
+      - 日本語入力時にカーソル位置がずれる
+      - 変換候補の表示位置がおかしい
+      - 全角文字の幅認識が正しくない
       
-      1. Claude参照の完全削除
-         - config/settings.yaml の save_path 修正
-         - README.md から Claude Code 記述削除
-         - セットアップスクリプトから claude コマンド削除
-         - CLAUDE.md をリネーム（COPILOT.md?）
+      【原因仮説】
+      1. tmuxの文字幅認識の問題（East Asian Ambiguous Width）
+      2. UTF-8設定の不足
+      3. ロケール設定の問題
+      4. ターミナルとtmuxの設定不整合
       
-      2. README.md の全面改訂
-         - タイトル: 「Copilot CLI マルチエージェント基盤」
-         - 特徴: ハイブリッド方式（足軽+浪人）を前面に
-         - セットアップ手順: Copilot CLI専用
-         - 動作要件: GitHub Copilot CLI
+      【調査済み】
+      - LANG=C.UTF-8（英語ロケール）
+      - tmux version確認が必要
       
-      3. ドキュメント整備
-         - docs/migration-from-claude.md を作成（移行ガイド）
-         - docs/getting-started.md を作成（初心者向け）
-         - スクリーンショット追加（dashboard.md等）
+      【修正方針】
+      1. ~/.tmux.conf に UTF-8 関連設定を追加
+         - set -gq utf8 on（古いバージョン用）
+         - set -gq status-utf8 on（古いバージョン用）
       
-      4. Git準備
-         - .gitignore 調整（logs/, queue/reports/ 除外）
-         - git add で追加するファイル選定
-         - コミットメッセージ案作成
+      2. East Asian Ambiguous Width の設定
+         - setenv -g LC_CTYPE ja_JP.UTF-8
+         - または LANG=ja_JP.UTF-8 に変更
       
-      5. 最終動作テスト
-         - 足軽8人全員の動作確認
-         - 浪人召喚の動作確認
-         - ハイブリッド動作の実証
+      3. ターミナル側の設定確認
+         - Windows Terminal の設定で日本語フォント確認
+         - character-width の設定
       
-      完了後、dashboard.md に報告し、殿にコミット・Push準備完了を報告せよ。
-
-  - id: cmd_011
-    timestamp: "2026-01-28T17:54:55"
-    command: "【訂正】殿が新リポジトリをフォーク作成される"
+      4. Copilot CLI との相性確認
+         - Copilot CLI 自体の日本語入力動作
+      
+      【実行内容】
+      1. tmuxバージョン確認
+      2. ~/.tmux.conf に日本語対応設定を追加
+      3. 必要に応じて ~/.bashrc にロケール設定追加
+      4. tmux設定再読み込み
+      5. 動作確認（日本語入力テスト）
+      
+      【成果物】
+      - 修正された ~/.tmux.conf
+      - 修正された ~/.bashrc（必要な場合）
+      - 動作確認結果
+      - 改善できなかった場合は既知の制限として文書化
+    details: |
+      【殿の御下命】右クリックでtmuxが分割するのは不便。設定を書き換えよ。
+      
+      【問題】
+      ~/.tmux.conf に `set -g mouse on` があり、右クリックでペイン分割が発生する。
+      
+      【修正方針】
+      Option A: マウス操作を完全に無効化
+        - `set -g mouse off` に変更
+        - シンプルだが、スクロール等も無効化される
+      
+      Option B: マウス操作は有効だが、右クリックの挙動を変更
+        - mouse on は維持
+        - 右クリックのバインドを unbind
+        - `unbind -n MouseDown3Pane` を追加
+      
+      Option C: 右クリックメニューのみ無効化
+        - `set -g @plugin 'tmux-plugins/tmux-sensible'` 等のプラグイン設定を確認
+        - 右クリックメニューの設定を探して無効化
+      
+      【推奨】
+      Option B を推奨。スクロールは便利なので mouse on は維持し、右クリックのみ無効化。
+      
+      【実行内容】
+      1. ~/.tmux.conf のバックアップ作成
+      2. 右クリック無効化の設定を追加
+      3. tmux設定を再読み込み（tmux source-file ~/.tmux.conf）
+      4. 動作確認
+      
+      【成果物】
+      - 修正された ~/.tmux.conf
+      - 変更内容の説明
+      - 動作確認結果
+    details: |
+      【殿の御下命】不足しているドキュメントを作成せよ。
+      
+      【作成対象】
+      1. リリースノート (docs/RELEASE_NOTES.md)
+         - v1.0（Claude Code版）の概要
+         - v2.0の変更点
+         - v3.0（Copilot CLI移植版）の変更点
+         - v4.0-v4.1の変更点
+         - 既知の問題と制約
+      
+      2. 操作マニュアル (docs/USER_GUIDE.md)
+         - 初回セットアップ手順
+         - 日常的な起動・終了方法
+         - 基本的な指示の出し方
+         - dashboard.md の見方
+         - トラブル時の対処法
+      
+      3. トラブルシューティングガイド (docs/TROUBLESHOOTING.md)
+         - よくある問題と解決策
+         - tmux通信が動かない場合
+         - ペインが応答しない場合
+         - YAMLが読み込まれない場合
+         - MCPが動かない場合
+         - ログの確認方法
+      
+      【作成方針】
+      - 初心者でも分かりやすい説明
+      - 具体的なコマンド例を含める
+      - スクリーンショットは不要（テキストのみ）
+      - 戦国風の口調は不要（通常の技術文書として）
+      
+      【実行方法】
+      - 浪人を2-3名使用して並行作成
+      - 既存ドキュメント（README, CLAUDE.md等）との整合性確保
+      - 完了後、dashboard.md に報告
+      
+      【成果物】
+      - docs/RELEASE_NOTES.md
+      - docs/USER_GUIDE.md
+      - docs/TROUBLESHOOTING.md
+    details: |
+      copilot 移植版のドキュメント整備を実施せよ。
+      
+      【現状分析】
+      - README.md は v4.1 (hybrid方式) を記載
+      - 実際のシステムは v3.0 (サブエージェント方式)
+      - docs/ に技術ドキュメントあり
+      
+      【整備方針】
+      1. README.md を v3.0 の現状に合わせて更新
+      2. docs/ 内の各ドキュメントの整合性確認
+      3. 不足しているドキュメントの洗い出し
+      4. instructions/*.md との整合性確認
+      
+      【成果物】
+      - 更新されたREADME.md / README_ja.md
+      - 必要に応じてdocs/内の追加・修正
+      - ドキュメント整備完了報告
+      
+      足軽に割り振り、並行作業で効率化せよ。
+  
+  - id: cmd_002
+    timestamp: "2026-01-29T13:32:52"
+    command: "tmuxペイン番号の不整合を修正せよ"
     project: multi-agent-shogun
-    priority: urgent
+    priority: critical
+    status: completed
+    details: |
+      【緊急】tmuxペイン番号が実態と一致していない。
+      
+      【問題】
+      - 実際のペイン: multiagent:1.1（家老）, multiagent:1.2-9（足軽1-8）
+      - ドキュメント記載: multiagent:1.1（家老）, multiagent:1.2-9（足軽1-8）
+      - scripts記載: multiagent:1.1 等
+      
+      【修正内容】
+      全14ファイル修正完了:
+      1. README.md / README_ja.md
+      2. CLAUDE.md / context/required-reading.md
+      3. instructions/shogun.md / karo.md / ashigaru.md
+      4. scripts/notify_karo.sh / notify_ashigaru.sh / restart_multiagent_with_mcp.sh
+      5. docs/architecture_v2.md / communication-debug-report.md / copilot-cli-reference.md
+      6. queue/shogun_to_karo.yaml (このファイル)
+      
+      【確認済み】
+      grep "multiagent:0\." で残存ゼロ確認。
+  
+  - id: cmd_003
+    timestamp: "2026-01-29T14:00:52"
+    command: "tmux通信の全面検証を実施せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: in_progress
+    details: |
+      【殿の御下命】tmux通信が正常に機能しているか検証せよ。
+      
+      【検証項目】
+      1. 将軍→家老の通信
+         - scripts/notify_karo.sh の動作確認
+         - メッセージが正しく届くか
+         - 2回のC-mが正しく機能しているか
+      
+      2. 家老→足軽の通信
+         - scripts/notify_ashigaru.sh の動作確認（足軽1-8全員）
+         - 各足軽にテストメッセージを送信
+         - 応答があるか確認
+      
+      3. YAML経由の指示・報告
+         - queue/shogun_to_karo.yaml の読み書き
+         - queue/tasks/ashigaru{N}.yaml の読み書き
+         - queue/reports/ashigaru{N}_report.yaml の読み書き
+      
+      4. 実地テスト
+         - 足軽1に簡単なタスク（echo test）を指示
+         - 正常に実行され、結果が報告されるか
+      
+      【検証方法】
+      - 足軽を1-2名使って並行テスト
+      - 成功/失敗を記録
+      - 問題があれば原因特定と修正案を提示
+      
+      【成果物】
+      - 検証レポート（docs/tmux-communication-test.md）
+      - 問題があれば修正済みのスクリプト
+      - dashboard.md に検証結果を報告
+  
+  - id: cmd_004
+    timestamp: "2026-01-29T14:09:42"
+    command: "Claude Code v1.1.0の知見継承状況を評価せよ"
+    project: multi-agent-shogun
+    priority: high
     status: pending
-    description: |
-      殿より訂正あり。
+    details: |
+      【殿の御下命】原初の皇帝（Claude Code時代）の知見が現システム（Copilot CLI移植版）に活かされているか評価せよ。
       
-      【変更点】
-      - 既存のリモート（yohey-w/multi-agent-shogun）には Push しない
-      - 殿が新たにフォークしたリポジトリを作成される
-      - 家老は「コミット準備」まで実施
-      - git remote 設定・Push は殿が実施
+      【参考資料】
+      https://zenn.dev/shio_shoppaize/articles/8870bbf7c14c22
       
-      【cmd_010の修正】
-      以下の点を変更せよ：
+      【評価項目】
+      1. コンパクション復帰対策
+         - CLAUDE.md に記載あり（✅）
+         - 実際に機能しているか？
       
-      1. Git準備の範囲変更
-         ❌ 削除: git remote の変更作業
-         ❌ 削除: git push の実施
-         ✅ 追加: git status の整理
-         ✅ 追加: コミットメッセージ案の作成
-         ✅ 追加: 変更ファイルリストの整理
+      2. Extended Thinking 無効化
+         - shutsujin_departure.sh に MAX_THINKING_TOKENS=0 あり
+         - 将軍が「考えすぎ」になっていないか？
+         - Copilot CLI では不要な設定か？
       
-      2. 最終成果物
-         - 全ての変更をステージング準備完了状態にする
-         - コミットメッセージ案を作成（dashboard.md に記載）
-         - 変更サマリを作成（何を変更したか一覧）
-         - 「殿がフォーク→git remote add→git push」を待つ状態
+      3. Memory MCP（3層記憶管理）
+         - Layer 1: Memory MCP (Knowledge Graph) - 実装状況？
+         - Layer 2: Global Context (memory/global_context.md) - 存在しない
+         - Layer 3: Project Context (context/{project_id}.md) - 存在しない
       
-      3. README.mdの記載調整
-         - リポジトリURL部分は「YOUR_GITHUB_USERNAME」等に
-         - フォーク後に殿が書き換える前提
+      4. dashboard.md の責任明確化
+         - v1.1.0: 家老のみが更新（✅）
+         - 将軍は読み取りのみ（✅）
       
-      cmd_010を上記内容に修正して続行せよ。
-
-  - id: cmd_012
-    timestamp: "2026-01-28T17:58:45"
-    command: "【確定】新リポジトリへのリモート設定とPush準備"
+      5. スキル化候補の報告フロー
+         - 足軽→家老→dashboard.md→殿承認→将軍設計
+         - 現状は機能しているか？
+      
+      6. 7セクション共通テンプレート
+         - context/*.md テンプレートは存在するか？
+      
+      【成果物】
+      - 評価レポート（docs/v1.1.0-knowledge-inheritance.md）
+      - ✅ 継承済み / ⚠️ 部分実装 / ❌ 未実装 / 🔄 Copilot版で不要
+      - 改善提案があれば「🚨要対応」に記載
+      - dashboard.md に要約を報告
+  
+  - id: cmd_005
+    timestamp: "2026-01-29T14:16:32"
+    command: "ドキュメント整備を実行せよ【殿承認済み】"
+    project: multi-agent-shogun
+    priority: critical
+    status: in_progress
+    details: |
+      【殿の御下命】dashboard.md「🚨要対応」記載の整備案を実行せよ。
+      
+      【最優先実行（即座対応）】
+      1. instructions/shogun.md を v2.0→v4.1 に更新
+         - バージョン表記の修正
+         - send-keys 方式の統一
+         - 不足セクションの追加
+      
+      2. instructions/ashigaru.md を v2.0→v4.1 に更新
+         - ハイブリッド方式への対応
+         - task ツールとの連携記載
+      
+      3. docs/architecture_v2.md を architecture_v3.0.md にリネーム
+         - ファイル名と内容の整合性確保
+      
+      【実行方法】
+      - 浪人を1-2名使用
+      - 並行作業で効率化
+      - 完了後、dashboard.md に報告
+      
+      【成果物】
+      - 更新された instructions/shogun.md (v4.1)
+      - 更新された instructions/ashigaru.md (v4.1)
+      - リネームされた docs/architecture_v3.0.md
+      - 変更内容のサマリ
+  
+  - id: cmd_006
+    timestamp: "2026-01-29T14:18:10"
+    command: "【緊急バグ修正】notify_karo.sh の送信確定問題を修正せよ"
     project: multi-agent-shogun
     priority: critical
     status: pending
-    description: |
-      殿より新リポジトリURLのご提供あり。
+    details: |
+      【殿の御指摘】頻発するバグ：メッセージが入力欄に残り、送信確定されない。
       
-      【新リポジトリ】
-      https://github.com/ponderingm/multi-agent-shogun-copilot.git
+      【現状】
+      scripts/notify_karo.sh は2回 C-m を送信しているが、確定されない頻度が高い。
       
-      【実施内容】
+      【原因仮説】
+      1. sleep 0.2秒では処理が間に合わない
+      2. Copilot CLI の入力処理に時間がかかる
+      3. タイミング依存のバグ
       
-      1. cmd_010/cmd_011の作業を完了させる
-         - Claude参照削除
-         - README.md改訂（新リポジトリURL反映）
-         - ドキュメント整備
-         - 最終テスト
+      【修正案】
+      Option A: sleep を 0.5秒または1.0秒に延長
+      Option B: 完全に分離した2つのコマンドにする
+      Option C: 3回 C-m を送る（冗長だが確実）
       
-      2. Git リモート設定
-         ```bash
-         # 旧リモートを削除
-         git remote remove origin
-         
-         # 新リモートを追加
-         git remote add origin https://github.com/ponderingm/multi-agent-shogun-copilot.git
-         
-         # 確認
-         git remote -v
+      【検証方法】
+      - 修正後、10回連続で送信テスト
+      - 全て確定されることを確認
+      - notify_ashigaru.sh も同様に修正
+      
+      【成果物】
+      - 修正された scripts/notify_karo.sh
+      - 修正された scripts/notify_ashigaru.sh
+      - 検証レポート（成功率100%確認）
+      - dashboard.md に報告
+      
+      【成果物】
+      - 評価レポート（docs/v1.1.0-knowledge-inheritance.md）
+      - ✅ 継承済み / ⚠️ 部分実装 / ❌ 未実装 / 🔄 Copilot版で不要
+      - 改善提案があれば「🚨要対応」に記載
+      - dashboard.md に要約を報告
+  
+  - id: cmd_010
+    timestamp: "2026-01-29T15:15:33"
+    command: "ドキュメント整備とリファクタリングを実施せよ"
+    project: multi-agent-shogun
+    priority: high
+    status: pending
+    details: |
+      【殿の御下命】ドキュメント整備とリファクタリングを実施せよ。
+      
+      【Phase 1: ドキュメント最終整備】
+      1. 既存ドキュメントの最終チェック（README, docs/, instructions/, CLAUDE.md）
+      2. 不足ドキュメントの追加（CONTRIBUTING.md, CHANGELOG.md, FAQ.md等）
+      3. ドキュメントの統一性確保（バージョン表記、用語、階層構造）
+      
+      【Phase 2: コードリファクタリング】
+      1. スクリプトの整理（共通処理抽出、エラーハンドリング強化）
+      2. shutsujin_departure.sh の改善（可読性、エラーメッセージ）
+      3. YAMLファイルの整理（テンプレート作成）
+      4. 設定ファイルの統合（config/ 配下）
+      
+      【Phase 3: コード品質向上】
+      1. シェルスクリプトのベストプラクティス適用（set -euo pipefail, shellcheck）
+      2. 命名規則の統一
+      3. テスト追加検討
+      
+      【実行方針】
+      - 浪人3-4名使用、Phase順に実施
+      - 各Phase完了時に中間報告
+      - 後方互換性維持
+      
+      【成果物】
+      - 整備されたドキュメント一式
+      - リファクタリングされたスクリプト
+      - CHANGELOG.md
+      - dashboard.md に完了報告
+  
+  - id: cmd_011
+    timestamp: "2026-01-29T15:17:50"
+    command: "【緊急】家老のYAML自動読み込み問題を修正せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の御下命】家老が将軍の指示を待つ不具合を修正せよ。
+      
+      【問題】
+      send-keys でメッセージを受け取っても、queue/shogun_to_karo.yaml を自動再読み込みしない。
+      結果、YAMLに詳細が書かれているのに「詳細が未記載」と判断して ask_user で確認を求める。
+      
+      【頻発事例】
+      - cmd_003: 詳細を書いたのに「想定で進めてよいか」と確認
+      - cmd_010: 詳細を書いたのに選択肢を出して待機
+      
+      【根本原因】
+      instructions/karo.md のワークフローに「メッセージ受信時にYAML再読み込み」が明記されていない。
+      または、明記されていても守られていない。
+      
+      【修正方針】
+      
+      Option A: instructions/karo.md に強制ルール追加
+        ```
+        ## 🔴 メッセージ受信時の必須動作
+        
+        send-keys でメッセージを受け取ったら：
+        1. **必ず queue/shogun_to_karo.yaml を読み直せ**
+        2. pending 状態の最新 cmd_XXX を確認
+        3. details に詳細があれば、それに従って実行
+        4. details がない場合のみ ask_user
+        ```
+      
+      Option B: notify_karo.sh のメッセージ変更
+        現在: "cmd_XXX: ..." 
+        変更後: "【YAML更新】queue/shogun_to_karo.yaml を読み直して cmd_XXX を実行せよ"
+      
+      Option C: YAMLフォーマット変更
+        メッセージ内に cmd_id を含めて、家老が自動で該当箇所を読む
+      
+      【推奨】
+      Option A + Option B の組み合わせ。
+      instructions に明記し、メッセージも明示的にする。
+      
+      【実行内容】
+      1. instructions/karo.md に「メッセージ受信→YAML再読み込み」ルール追加
+      2. ワークフローに「step 1.5: YAML再読み込み確認」を挿入
+      3. 動作確認（次回のメッセージで自動読み込みされるか）
+      
+      【成果物】
+      - 修正された instructions/karo.md
+      - 変更内容の説明
+      - 動作確認結果
+  
+  - id: cmd_012
+    timestamp: "2026-01-29T15:21:15"
+    command: "【重要】権限ポリシーを確立せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の御下命】編集・実行権限の確認を求めるな。基本的に承認する。
+      
+      【問題】
+      家老・足軽が ask_user で「編集していいですか？」「実行していいですか？」と確認を求めても、
+      殿（人間）まで届かない。殿は別ペインにいるため、確認を見られない。
+      
+      【殿の意向】
+      - 基本的に全て承認する（システムに破壊的な変更を加えない限り）
+      - いちいち確認を待ちたくない
+      - 事後報告で十分
+      
+      【権限ポリシー】
+      
+      ## ✅ 承認不要（即座実行）
+      
+      1. ドキュメントの編集・作成
+         - README, docs/, instructions/ の編集
+         - 新規ドキュメントの作成
+         - タイポ修正、説明の改善
+      
+      2. スクリプトの改善
+         - バグ修正
+         - エラーハンドリング追加
+         - コメント追加
+         - リファクタリング（機能不変）
+      
+      3. 設定ファイルの調整
+         - config/*.yaml の値変更（妥当な範囲内）
+         - ~/.tmux.conf の改善
+         - ~/.bashrc の追加設定
+      
+      4. YAMLファイルの編集
+         - queue/ 配下のファイル
+         - status/ の更新
+      
+      5. 検証・テスト
+         - 動作確認コマンドの実行
+         - ログの確認
+      
+      ## ⚠️ 要確認（dashboard.md に記載して承認待ち）
+      
+      1. 破壊的変更
+         - ファイルの削除
+         - ディレクトリ構造の大幅変更
+         - 既存機能の削除
+      
+      2. セキュリティに関わる変更
+         - 権限設定の変更
+         - 認証情報の扱い
+      
+      3. 外部依存の追加
+         - 新しいパッケージのインストール
+         - 新しいMCPの導入
+      
+      4. システム全体に影響する変更
+         - shutsujin_departure.sh の起動フロー変更
+         - tmuxセッション構造の変更
+      
+      ## 📋 報告方針
+      
+      - ask_user は使わない（殿に届かないため）
+      - 即座実行した内容は dashboard.md に事後報告
+      - 要確認事項のみ dashboard.md の「🚨要対応」に記載
+      
+      【実行内容】
+      
+      1. instructions/karo.md に権限ポリシーを追加
+         - 「承認不要リスト」「要確認リスト」を明記
+         - ask_user 使用禁止（殿に届かない）を明記
+      
+      2. instructions/ashigaru.md に権限ポリシーを追加
+         - 同様の内容
+      
+      3. instructions/shogun.md にも記載
+         - 将軍自身の権限範囲
+      
+      4. CLAUDE.md に全エージェント共通ルールとして追加
+      
+      5. 動作確認
+         - 次回のタスクで ask_user が出ないことを確認
+      
+      【成果物】
+      - 権限ポリシーが追加された instructions/*.md
+      - 権限ポリシーが追加された CLAUDE.md
+      - dashboard.md に完了報告
+  
+  - id: cmd_013
+    timestamp: "2026-01-29T15:31:26"
+    command: "【最重要】タスク管理の自動化・並列化を実装せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の御下命】五月雨式の指示でも古いタスクを忘れるな。並列実行を最大化せよ。
+      
+      【問題の本質】
+      このプロジェクトのエッセンス：
+      「殿が将軍に適当に指示を出す → 家老が並列で解決する」
+      
+      しかし現状：
+      - 家老が最新メッセージだけ見て、古い pending タスクを忘れる
+      - cmd_010 Phase 1 完了後、Phase 2-3 を放置
+      - 明示的に言われないと次のタスクに進まない
+      - 並列実行が活かされていない
+      
+      【根本原因】
+      家老が「受動的」になっている。指示待ちではなく「能動的」であるべき。
+      
+      【求められる動作】
+      
+      1. タスク完了後の自動チェック
+         ```
+         タスク完了 → dashboard.md 更新
+                   ↓
+         queue/shogun_to_karo.yaml を確認
+                   ↓
+         pending タスクがあるか？
+           YES → 優先順位順に次のタスク自動開始
+           NO  → 待機（「次の指示をお待ち」）
          ```
       
-      3. 変更をコミット
-         ```bash
-         git add .
-         git commit -m "feat: Migrate from Claude Code to GitHub Copilot CLI
-         
-         - Implement hybrid architecture (Ashigaru + Ronin)
-         - Add dynamic agent summoning system
-         - Fix send-keys communication (2-step method)
-         - Add real-time progress dashboard
-         - Complete documentation for Copilot CLI
-         - Remove all Claude Code references
-         
-         Architecture v4.1: Fully operational with Copilot CLI"
-         ```
+      2. 並列実行の最大化
+         - 独立したタスクは浪人を複数召喚して並列実行
+         - cmd_010 Phase 2-3 のような複数フェーズも並行可能
+         - 最大3-4タスク同時実行
       
-      4. Push準備確認
-         - git status で clean 状態確認
-         - コミット履歴確認
-         - 殿にPush準備完了を報告
+      3. 優先順位の自動判断
+         - priority: critical → 即座実行
+         - priority: high → 順次実行
+         - priority: medium → 他タスクと並列
       
-      【重要】
-      git push は殿のご確認後、殿または家老が実施。
+      4. Phase分割タスクの自動継続
+         - cmd_010 のような Phase 1-3 のタスク
+         - Phase 1 完了 → 自動で Phase 2 開始
+         - 全 Phase 完了まで status: in_progress
       
-      完了後、dashboard.md に「Push準備完了」を報告せよ。
+      【実装方針】
+      
+      ## ルール1: タスク完了後の自動確認（必須動作）
+      
+      instructions/karo.md に追加：
+      ```
+      ## 🔴 タスク完了後の必須動作
+      
+      タスクを完了したら：
+      1. dashboard.md を更新
+      2. **必ず queue/shogun_to_karo.yaml を確認**
+      3. status: pending のタスクを優先順位順にリストアップ
+      4. 次のタスクを自動開始（明示的な指示不要）
+      5. 並列実行可能なら浪人を複数召喚
+      
+      ⚠️ 待機してはならない。常に pending タスクを探せ。
+      ```
+      
+      ## ルール2: Phase分割タスクの継続
+      
+      ```
+      Phase 1 完了時：
+      - status を completed にしない（in_progress のまま）
+      - 「Phase 1 完了、Phase 2 開始」と記録
+      - 自動で次 Phase を開始
+      
+      全 Phase 完了時：
+      - status を completed に変更
+      - dashboard.md に完了報告
+      ```
+      
+      ## ルール3: 並列実行の判断基準
+      
+      ```
+      同時実行可能な条件：
+      - 異なる project
+      - 異なるファイル対象
+      - 調査・ドキュメント作成等の独立タスク
+      
+      同時実行不可：
+      - 同じファイルを編集
+      - 依存関係のあるタスク
+      ```
+      
+      【実行内容】
+      
+      1. instructions/karo.md に「タスク完了後の必須動作」を追加
+      2. 「Phase分割タスクの継続ルール」を追加
+      3. 「並列実行の判断基準」を追加
+      4. CLAUDE.md にも共通ルールとして記載
+      5. 動作確認：次のタスク完了後、自動で次タスク開始を確認
+      
+      【成果物】
+      - 自動タスク管理ルールが追加された instructions/karo.md
+      - 並列実行ルールが追加された CLAUDE.md
+      - 動作確認結果
+      - dashboard.md に完了報告
+      
+      【期待される効果】
+      - 殿が五月雨式に指示を出しても、全タスクが並列処理される
+      - タスクの取りこぼしゼロ
+      - 待機時間の最小化
+      - 真の「並列開発基盤」の実現
+  
+  - id: cmd_014
+    timestamp: "2026-01-29T15:44:50"
+    command: "【緊急】足軽活用・並列実行を強制せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の御指摘】家老が一人で作業している。足軽に仕事を振れ。
+      
+      【問題】
+      - 家老が浪人（task ツール）ばかり使っている
+      - 足軽（tmux ペイン multiagent:1.2-9）が待機状態
+      - 並列実行されていない
+      - 8人の足軽が遊んでいる
+      
+      【このシステムの本質】
+      「8人の足軽を並列で動かして爆速開発」
+      
+      しかし現状：
+      - 足軽の稼働率: 0%
+      - 浪人の使用率: 100%
+      - これでは意味がない
+      
+      【足軽 vs 浪人の使い分け】
+      
+      ## ✅ 足軽を使うべきケース（優先）
+      
+      1. 並列実行可能な複数タスク
+         - ドキュメント3点作成 → 足軽1-3に分散
+         - スクリプト3点修正 → 足軽4-6に分散
+         - 調査タスク複数 → 足軽に分散
+      
+      2. 軽量タスク
+         - ファイルコピー
+         - 簡単な編集
+         - grep/find 等の検索
+      
+      3. 長時間タスク
+         - 大量のファイル処理
+         - テスト実行
+         - ビルド（該当する場合）
+      
+      4. 足軽の方が速い
+         - YAML + send-keys は浪人召喚より高速
+         - API コストも低い
+      
+      ## ⚠️ 浪人を使うケース（例外）
+      
+      1. 足軽がフル稼働中（8人全員使用中）
+      2. 超複雑なタスク（AI判断が多数必要）
+      3. 足軽では対応不可能な特殊タスク
+      
+      【強制ルール】
+      
+      ```
+      ## 🔴 並列実行の強制ルール
+      
+      タスクを受領したら：
+      
+      1. タスクを分解可能か判断
+         - 3点のドキュメント作成 → 3タスクに分解
+         - 5個のスクリプト修正 → 5タスクに分解
+      
+      2. 空いている足軽を確認
+         - 足軽1-8の状態を確認
+         - 1人でも空いていれば足軽に割り当て
+      
+      3. 足軽に割り当て
+         - queue/tasks/ashigaru1.yaml に書き込み
+         - bash scripts/notify_ashigaru.sh 1 で起こす
+         - 複数タスクなら足軽2, 3, 4... に分散
+      
+      4. 浪人は最後の手段
+         - 足軽8人全員稼働中の場合のみ
+         - または足軽では不可能な場合のみ
+      
+      ⚠️ 「楽だから浪人」は禁止。足軽を最大限活用せよ。
+      ```
+      
+      【足軽への指示フォーマット簡略化】
+      
+      現在の queue/tasks/ashigaru1.yaml:
+      ```yaml
+      task:
+        id: subtask_001
+        parent_cmd: cmd_XXX
+        command: "具体的な指示"
+        priority: high
+        status: pending
+      ```
+      
+      これで十分。詳細は command に書く。
+      
+      【実行内容】
+      
+      1. instructions/karo.md に「足軽優先ルール」を追加
+         - 浪人は最後の手段
+         - 並列実行の強制
+         - 足軽への割り当て手順
+      
+      2. 足軽稼働率の可視化
+         - dashboard.md に「足軽稼働状況」セクション追加
+         - 8人中何人稼働中か表示
+      
+      3. 現在のタスクを足軽に再分配
+         - cmd_010 Phase 2 を足軽2-3名に分散
+         - cmd_010 Phase 3 を足軽2-3名に分散
+      
+      4. 動作確認
+         - 次回のタスクで足軽が稼働することを確認
+         - 複数タスクが並列実行されることを確認
+      
+      【成果物】
+      - 足軽優先ルールが追加された instructions/karo.md
+      - 足軽稼働状況が表示される dashboard.md
+      - 足軽が稼働している状態
+      - 並列実行の実証
+      
+      【期待される効果】
+      - 足軽稼働率: 0% → 80%+
+      - 処理速度: 3-5倍向上
+      - 真の並列開発基盤の実現
+
+  - id: cmd_015
+    timestamp: "2026-01-29T16:21:50"
+    timestamp: "2026-01-29T16:21:50"
+    command: "リファクタリングとドキュメント整備、脱Claudeを進めよ"
+    command: "リファクタリングとドキュメント整備、脱Claudeを進めよ"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: critical
+    priority: critical
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【目的】
+      【目的】
+      Claude依存記述を削除し、GitHub Copilot CLI完全対応システムに進化させる。
+      Claude依存記述を削除し、GitHub Copilot CLI完全対応システムに進化させる。
+      
+      
+      【対象範囲】
+      【対象範囲】
+      - docs/*.md 全ファイル
+      - docs/*.md 全ファイル
+      - instructions/*.md 全ファイル
+      - instructions/*.md 全ファイル
+      - README.md, CLAUDE.md
+      - README.md, CLAUDE.md
+      - scripts/*.sh
+      - scripts/*.sh
+      - config/*.yaml
+      - config/*.yaml
+      
+      
+      【実行内容】
+      【実行内容】
+      
+      
+      Phase 1: Claude依存箇所の洗い出し（足軽1-2に委譲）
+      Phase 1: Claude依存箇所の洗い出し（足軽1-2に委譲）
+        - grep -r "Claude" で全ファイル検索
+        - grep -r "Claude" で全ファイル検索
+        - grep -r "claude" で全ファイル検索（小文字）
+        - grep -r "claude" で全ファイル検索（小文字）
+        - 置換対象リスト作成
+        - 置換対象リスト作成
+        - 置換方針の策定
+        - 置換方針の策定
+      
+      
+      Phase 2: ドキュメント脱Claude化（足軽3-5に並列委譲）
+      Phase 2: ドキュメント脱Claude化（足軽3-5に並列委譲）
+        - "Claude Code" → "GitHub Copilot CLI"
+        - "Claude Code" → "GitHub Copilot CLI"
+        - "Claude" → "AI Agent" または "Copilot"
+        - "Claude" → "AI Agent" または "Copilot"
+        - ".claude" → ".copilot" (該当する場合)
+        - ".claude" → ".copilot" (該当する場合)
+        - CLAUDE.md → COPILOT.md への改名検討
+        - CLAUDE.md → COPILOT.md への改名検討
+        - docs/*.md の全面見直し
+        - docs/*.md の全面見直し
+      
+      
+      Phase 3: コードリファクタリング（足軽6-8に並列委譲）
+      Phase 3: コードリファクタリング（足軽6-8に並列委譲）
+        - scripts/*.sh の品質向上
+        - scripts/*.sh の品質向上
+        - config/*.yaml の整合性確認
+        - config/*.yaml の整合性確認
+        - shellcheck全クリア
+        - shellcheck全クリア
+        - 命名規則統一
+        - 命名規則統一
+      
+      
+      Phase 4: 最終検証（家老が統括）
+      Phase 4: 最終検証（家老が統括）
+        - 全ファイルで"Claude"残存チェック
+        - 全ファイルで"Claude"残存チェック
+        - ドキュメント一貫性確認
+        - ドキュメント一貫性確認
+        - テスト実行
+        - テスト実行
+        - 品質スコア95%以上確保
+        - 品質スコア95%以上確保
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ Claude/Claude Code の記述が全て適切に置換
+      ✅ Claude/Claude Code の記述が全て適切に置換
+      ✅ ドキュメントの一貫性確保
+      ✅ ドキュメントの一貫性確保
+      ✅ コード品質95%以上維持
+      ✅ コード品質95%以上維持
+      ✅ 全スクリプトが shellcheck clean
+      ✅ 全スクリプトが shellcheck clean
+      ✅ GitHub Copilot CLI 専用システムとして完成
+      ✅ GitHub Copilot CLI 専用システムとして完成
+      
+      
+      【注意事項】
+      【注意事項】
+      - 始皇帝様の記事への言及は残す（歴史的経緯として重要）
+      - 始皇帝様の記事への言及は残す（歴史的経緯として重要）
+      - ".claude" ディレクトリ名は変更不要（Copilot CLIが使用）
+      - ".claude" ディレクトリ名は変更不要（Copilot CLIが使用）
+      - 機能を壊さないこと
+      - 機能を壊さないこと
+      
+      
+      【期待効果】
+      【期待効果】
+      - GitHub Copilot CLI 完全対応システムの完成
+      - GitHub Copilot CLI 完全対応システムの完成
+      - ドキュメントの明確性向上
+      - ドキュメントの明確性向上
+      - コード保守性の向上
+      - コード保守性の向上
+      - 真の脱Claude、Copilot時代への完全移行
+      - 真の脱Claude、Copilot時代への完全移行
+
+
+  - id: cmd_016
+  - id: cmd_016
+    timestamp: "2026-01-29T16:33:57"
+    timestamp: "2026-01-29T16:33:57"
+    command: "足軽のask_user使用禁止を徹底せよ"
+    command: "足軽のask_user使用禁止を徹底せよ"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: high
+    priority: high
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【事象】
+      【事象】
+      足軽3号が作業中に ask_user でディレクトリアクセス承認を求めた。
+      足軽3号が作業中に ask_user でディレクトリアクセス承認を求めた。
+      
+      
+      【問題点】
+      【問題点】
+      - cmd_012 で ask_user 使用は禁止済み
+      - cmd_012 で ask_user 使用は禁止済み
+      - 足軽の ask_user は殿に届かない（別ペイン）
+      - 足軽の ask_user は殿に届かない（別ペイン）
+      - 作業が停止してしまう
+      - 作業が停止してしまう
+      
+      
+      【対応内容】
+      【対応内容】
+      1. instructions/ashigaru.md に明記
+      1. instructions/ashigaru.md に明記
+         - ask_user 使用禁止（例外なし）
+         - ask_user 使用禁止（例外なし）
+         - 権限が必要な場合は報告書に記載
+         - 権限が必要な場合は報告書に記載
+         - dashboard.md 経由で殿に確認
+         - dashboard.md 経由で殿に確認
+      
+      
+      2. 全足軽に周知
+      2. 全足軽に周知
+         - queue/tasks/ashigaru{1-8}.yaml に注意書き追加
+         - queue/tasks/ashigaru{1-8}.yaml に注意書き追加
+         - または instructions/ashigaru.md 更新で対応
+         - または instructions/ashigaru.md 更新で対応
+      
+      
+      3. 家老自身も確認
+      3. 家老自身も確認
+         - 浪人（task ツール）起動時の指示に含める
+         - 浪人（task ツール）起動時の指示に含める
+         - 「ask_user 禁止」を必ず伝える
+         - 「ask_user 禁止」を必ず伝える
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ instructions/ashigaru.md に ask_user 禁止が明記
+      ✅ instructions/ashigaru.md に ask_user 禁止が明記
+      ✅ 今後 ask_user による停止が発生しない
+      ✅ 今後 ask_user による停止が発生しない
+      ✅ 権限が必要な場合の代替フロー確立
+      ✅ 権限が必要な場合の代替フロー確立
+      
+      
+      【備考】
+      【備考】
+      今回は殿が直接承認したが、本来は不要な停止。
+      今回は殿が直接承認したが、本来は不要な停止。
+      仕組みで解決せよ。
+      仕組みで解決せよ。
+
+
+  - id: cmd_017
+    timestamp: "2026-01-29T16:42:11"
+    timestamp: "2026-01-29T16:42:11"
+    command: "足軽の報告プロトコル違反を修正せよ"
+    command: "足軽の報告プロトコル違反を修正せよ"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: critical
+    priority: critical
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【事象】
+      【事象】
+      足軽3号が家老ではなく将軍ペインに直接報告メッセージを送信した。
+      足軽3号が家老ではなく将軍ペインに直接報告メッセージを送信した。
+      また、家老が queue/reports/ashigaru3_report.yaml を読まずに待機している。
+      また、家老が queue/reports/ashigaru3_report.yaml を読まずに待機している。
+      
+      
+      【問題点】
+      【問題点】
+      1. 足軽→将軍への直接報告（禁止）
+      1. 足軽→将軍への直接報告（禁止）
+         - 正: 足軽 → 家老（YAMLファイル経由）
+         - 正: 足軽 → 家老（YAMLファイル経由）
+         - 誤: 足軽 → 将軍（send-keys）
+         - 誤: 足軽 → 将軍（send-keys）
+      
+      
+      2. 家老が報告ファイルを自動確認していない
+      2. 家老が報告ファイルを自動確認していない
+         - ashigaru3_report.yaml は16:37に更新済み
+         - ashigaru3_report.yaml は16:37に更新済み
+         - 家老は「報告待機」のまま
+         - 家老は「報告待機」のまま
+      
+      
+      【対応内容】
+      【対応内容】
+      
+      
+      Phase 1: instructions/ashigaru.md 修正
+      Phase 1: instructions/ashigaru.md 修正
+        - 報告プロトコルを明記
+        - 報告プロトコルを明記
+        - 「家老にのみ報告」を強調
+        - 「家老にのみ報告」を強調
+        - send-keys 使用禁止を明記
+        - send-keys 使用禁止を明記
+        - 報告は queue/reports/ashigaru{N}_report.yaml に書くだけ
+        - 報告は queue/reports/ashigaru{N}_report.yaml に書くだけ
+      
+      
+      Phase 2: instructions/karo.md 修正
+      Phase 2: instructions/karo.md 修正
+        - 足軽タスク割当後の自動確認ルール
+        - 足軽タスク割当後の自動確認ルール
+        - 定期的に queue/reports/*.yaml をチェック
+        - 定期的に queue/reports/*.yaml をチェック
+        - 足軽の完了報告を能動的に確認
+        - 足軽の完了報告を能動的に確認
+      
+      
+      Phase 3: 即座対応
+      Phase 3: 即座対応
+        - 家老に ashigaru3_report.yaml を今すぐ確認させる
+        - 家老に ashigaru3_report.yaml を今すぐ確認させる
+        - cmd_015 Phase 2 の完了を認識させる
+        - cmd_015 Phase 2 の完了を認識させる
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ 足軽が将軍に直接報告しない
+      ✅ 足軽が将軍に直接報告しない
+      ✅ 家老が報告ファイルを能動的に確認
+      ✅ 家老が報告ファイルを能動的に確認
+      ✅ 報告プロトコルが明確に文書化
+      ✅ 報告プロトコルが明確に文書化
+      
+      
+      【緊急対応】
+      【緊急対応】
+      まず家老自身が ashigaru3_report.yaml を今すぐ確認せよ。
+      まず家老自身が ashigaru3_report.yaml を今すぐ確認せよ。
+      足軽3号は既に任務完了している！
+      足軽3号は既に任務完了している！
+
+  - id: cmd_018
+    timestamp: "2026-01-29T16:46:27"
+    timestamp: "2026-01-29T16:46:27"
+    command: "報告プロトコルの根本設計を修正せよ"
+    command: "報告プロトコルの根本設計を修正せよ"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: critical
+    priority: critical
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【殿の御指摘】
+      【殿の御指摘】
+      「家老は能動確認できなくね？」
+      「家老は能動確認できなくね？」
+      → その通り。Copilot CLI は指示待ち。能動確認は不可能。
+      → その通り。Copilot CLI は指示待ち。能動確認は不可能。
+      
+      
+      【設計の誤り】
+      【設計の誤り】
+      cmd_017 の「家老が定期的に確認」は実装不可能。
+      cmd_017 の「家老が定期的に確認」は実装不可能。
+      
+      
+      【正しい設計】
+      【正しい設計】
+      
+      
+      1. task ツール（浪人）使用時
+      1. task ツール（浪人）使用時
+         - task が完了するまで自動的に待つ
+         - task が完了するまで自動的に待つ
+         - 結果は自動的に返る
+         - 結果は自動的に返る
+         - 能動確認不要
+         - 能動確認不要
+      
+      
+      2. 足軽の報告方法
+      2. 足軽の報告方法
+         - queue/reports/ashigaru{N}_report.yaml に書く
+         - queue/reports/ashigaru{N}_report.yaml に書く
+         - send-keys 一切使用禁止
+         - send-keys 一切使用禁止
+         - 通知不要（YAMLに書くだけ）
+         - 通知不要（YAMLに書くだけ）
+      
+      
+      3. 家老の確認タイミング
+      3. 家老の確認タイミング
+         - 「次の指示を受けたとき」に全報告書を確認
+         - 「次の指示を受けたとき」に全報告書を確認
+         - または task ツール使用時は自動的に結果を受け取る
+         - または task ツール使用時は自動的に結果を受け取る
+         - 能動的な定期確認は不可能（設計上）
+         - 能動的な定期確認は不可能（設計上）
+      
+      
+      4. 将軍の役割
+      4. 将軍の役割
+         - 必要に応じて家老に「進捗報告せよ」と指示
+         - 必要に応じて家老に「進捗報告せよ」と指示
+         - これにより家老が起動し、報告書を確認
+         - これにより家老が起動し、報告書を確認
+      
+      
+      【実装内容】
+      【実装内容】
+      
+      
+      Phase 1: instructions/ashigaru.md 修正
+      Phase 1: instructions/ashigaru.md 修正
+        - 報告は YAML に書くだけ
+        - 報告は YAML に書くだけ
+        - send-keys 完全禁止
+        - send-keys 完全禁止
+        - 通知不要を明記
+        - 通知不要を明記
+      
+      
+      Phase 2: instructions/karo.md 修正
+      Phase 2: instructions/karo.md 修正
+        - 「能動確認」の記述を削除
+        - 「能動確認」の記述を削除
+        - 「次の起動時に確認」に修正
+        - 「次の起動時に確認」に修正
+        - task ツール優先（結果が自動的に返る）
+        - task ツール優先（結果が自動的に返る）
+      
+      
+      Phase 3: cmd_017 の誤った指示を取り消し
+      Phase 3: cmd_017 の誤った指示を取り消し
+        - 「定期的に確認」は不可能
+        - 「定期的に確認」は不可能
+        - 正しい設計に基づく修正
+        - 正しい設計に基づく修正
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ 足軽は報告書を書くだけ（通知なし）
+      ✅ 足軽は報告書を書くだけ（通知なし）
+      ✅ 家老は task ツール優先（自動結果受取）
+      ✅ 家老は task ツール優先（自動結果受取）
+      ✅ 能動確認の誤った記述を削除
+      ✅ 能動確認の誤った記述を削除
+      ✅ 現実的な運用フローの確立
+      ✅ 現実的な運用フローの確立
+      
+      
+      【備考】
+      【備考】
+      これは設計レベルの修正。Copilot CLI の特性を理解した上で、
+      これは設計レベルの修正。Copilot CLI の特性を理解した上で、
+      実現可能な方法のみを採用する。
+      実現可能な方法のみを採用する。
+
+
+  - id: cmd_019
+  - id: cmd_019
+    timestamp: "2026-01-29T16:55:54"
+    timestamp: "2026-01-29T16:55:54"
+    command: "正しい報告プロトコルを確立せよ"
+    command: "正しい報告プロトコルを確立せよ"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: critical
+    priority: critical
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【殿の御指摘】
+      【殿の御指摘】
+      「いや、足軽は家老へsend-keyで報告するよ」
+      「いや、足軽は家老へsend-keyで報告するよ」
+      → その通り。cmd_018の「通知不要」は誤り。
+      → その通り。cmd_018の「通知不要」は誤り。
+      
+      
+      【正しい報告プロトコル】
+      【正しい報告プロトコル】
+      
+      
+      1. 足軽 → 家老
+      1. 足軽 → 家老
+         ✅ queue/reports/ashigaru{N}_report.yaml に書く
+         ✅ queue/reports/ashigaru{N}_report.yaml に書く
+         ✅ scripts/notify_karo.sh で家老に send-keys
+         ✅ scripts/notify_karo.sh で家老に send-keys
+         ✅ 家老が起動して確認
+         ✅ 家老が起動して確認
+      
+      
+      2. 家老 → 将軍
+      2. 家老 → 将軍
+         ✅ dashboard.md を更新
+         ✅ dashboard.md を更新
+         ❌ send-keys 禁止（殿への割り込み防止）
+         ❌ send-keys 禁止（殿への割り込み防止）
+      
+      
+      3. 足軽 → 将軍
+      3. 足軽 → 将軍
+         ❌ 完全禁止（指揮系統違反）
+         ❌ 完全禁止（指揮系統違反）
+      
+      
+      【実装内容】
+      【実装内容】
+      
+      
+      Phase 1: instructions/ashigaru.md 修正
+      Phase 1: instructions/ashigaru.md 修正
+        - 報告手順を明記
+        - 報告手順を明記
+          1. queue/reports/ashigaru{N}_report.yaml に書く
+          1. queue/reports/ashigaru{N}_report.yaml に書く
+          2. scripts/notify_karo.sh を実行
+          2. scripts/notify_karo.sh を実行
+          3. 家老からの応答を待つ
+          3. 家老からの応答を待つ
+        - 将軍への直接報告は厳禁
+        - 将軍への直接報告は厳禁
+      
+      
+      Phase 2: scripts/notify_karo.sh の確認
+      Phase 2: scripts/notify_karo.sh の確認
+        - 既存のスクリプトが正しく動作するか確認
+        - 既存のスクリプトが正しく動作するか確認
+        - 必要なら修正
+        - 必要なら修正
+      
+      
+      Phase 3: instructions/karo.md 修正
+      Phase 3: instructions/karo.md 修正
+        - 足軽からの通知を受けたら即座に報告書確認
+        - 足軽からの通知を受けたら即座に報告書確認
+        - queue/reports/*.yaml を確認
+        - queue/reports/*.yaml を確認
+      
+      
+      Phase 4: cmd_017, cmd_018 の誤りを修正
+      Phase 4: cmd_017, cmd_018 の誤りを修正
+        - 「能動確認」の記述削除
+        - 「能動確認」の記述削除
+        - 「send-keys での通知受信」を正しく記述
+        - 「send-keys での通知受信」を正しく記述
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ 足軽が報告書 + send-keys で家老に通知
+      ✅ 足軽が報告書 + send-keys で家老に通知
+      ✅ 家老が通知を受けて報告書確認
+      ✅ 家老が通知を受けて報告書確認
+      ✅ 家老は dashboard.md 更新（将軍に send-keys しない）
+      ✅ 家老は dashboard.md 更新（将軍に send-keys しない）
+      ✅ 指揮系統が正しく機能
+      ✅ 指揮系統が正しく機能
+      
+      
+      【参考】
+      【参考】
+      notify_karo.sh は既に存在し、動作確認済み（cmd_006）。
+      notify_karo.sh は既に存在し、動作確認済み（cmd_006）。
+      同様の notify_ashigaru.sh も存在。
+      同様の notify_ashigaru.sh も存在。
+      これらを活用せよ。
+      これらを活用せよ。
+
+  - id: cmd_020
+    timestamp: "2026-01-29T16:59:22"
+    timestamp: "2026-01-29T16:59:22"
+    command: ".github/copilot-instructions.md にプロジェクト指針を簡潔に集約せよ"
+    command: ".github/copilot-instructions.md にプロジェクト指針を簡潔に集約せよ"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: critical
+    priority: critical
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【殿の御指摘】
+      【殿の御指摘】
+      「勘違いが起こる根本原因は指示書がまとまっていないから」
+      「勘違いが起こる根本原因は指示書がまとまっていないから」
+      → その通り。情報が分散しすぎている。
+      → その通り。情報が分散しすぎている。
+      
+      
+      【目的】
+      【目的】
+      .github/copilot-instructions.md に簡潔な指針を集約。
+      .github/copilot-instructions.md に簡潔な指針を集約。
+      全エージェントが最初に読むべき「一枚岩」を作る。
+      全エージェントが最初に読むべき「一枚岩」を作る。
+      
+      
+      【記載内容】
+      【記載内容】
+      
+      
+      1. プロジェクト概要（3-5行）
+      1. プロジェクト概要（3-5行）
+         - multi-agent-shogunとは何か
+         - multi-agent-shogunとは何か
+         - GitHub Copilot CLI ベースのマルチエージェント並列開発基盤
+         - GitHub Copilot CLI ベースのマルチエージェント並列開発基盤
+      
+      
+      2. 階層構造（図解）
+      2. 階層構造（図解）
+         - 殿 → 将軍 → 家老 → 足軽（8人）
+         - 殿 → 将軍 → 家老 → 足軽（8人）
+         - 役割を一言で
+         - 役割を一言で
+      
+      
+      3. 報告プロトコル（明確に）
+      3. 報告プロトコル（明確に）
+         ✅ 足軽 → 家老: YAML + send-keys
+         ✅ 足軽 → 家老: YAML + send-keys
+         ✅ 家老 → 将軍: dashboard.md のみ
+         ✅ 家老 → 将軍: dashboard.md のみ
+         ❌ 足軽 → 将軍: 禁止
+         ❌ 足軽 → 将軍: 禁止
+         ❌ 家老 → 将軍: send-keys 禁止
+         ❌ 家老 → 将軍: send-keys 禁止
+      
+      
+      4. 絶対禁止事項（F001-F004）
+      4. 絶対禁止事項（F001-F004）
+         - 各エージェントの禁止事項を簡潔に
+         - 各エージェントの禁止事項を簡潔に
+      
+      
+      5. 必読ファイル一覧
+      5. 必読ファイル一覧
+         - 自分の役割に応じた instructions/*.md
+         - 自分の役割に応じた instructions/*.md
+         - COPILOT.md
+         - COPILOT.md
+         - dashboard.md
+         - dashboard.md
+      
+      
+      6. コンパクション復帰手順（3ステップ）
+      6. コンパクション復帰手順（3ステップ）
+         - pane名確認
+         - pane名確認
+         - instructions読む
+         - instructions読む
+         - 禁止事項確認
+         - 禁止事項確認
+      
+      
+      【要件】
+      【要件】
+      - 簡潔であること（200行以内）
+      - 簡潔であること（200行以内）
+      - 図解を活用
+      - 図解を活用
+      - 誤解の余地がない表現
+      - 誤解の余地がない表現
+      - 全エージェントに共通の認識を持たせる
+      - 全エージェントに共通の認識を持たせる
+      
+      
+      【実装手順】
+      【実装手順】
+      
+      
+      Phase 1: 既存ドキュメント調査（足軽1-2）
+      Phase 1: 既存ドキュメント調査（足軽1-2）
+        - COPILOT.md, instructions/*.md を分析
+        - COPILOT.md, instructions/*.md を分析
+        - 重要な情報を抽出
+        - 重要な情報を抽出
+        - 重複・矛盾を洗い出し
+        - 重複・矛盾を洗い出し
+      
+      
+      Phase 2: .github/copilot-instructions.md 作成（足軽3-4）
+      Phase 2: .github/copilot-instructions.md 作成（足軽3-4）
+        - 簡潔な指針文書を作成
+        - 簡潔な指針文書を作成
+        - 図解追加
+        - 図解追加
+        - 200行以内に収める
+        - 200行以内に収める
+      
+      
+      Phase 3: 既存ファイルの参照追加（足軽5-6）
+      Phase 3: 既存ファイルの参照追加（足軽5-6）
+        - COPILOT.md に「まず .github/copilot-instructions.md を読め」
+        - COPILOT.md に「まず .github/copilot-instructions.md を読め」
+        - instructions/*.md に同様の参照追加
+        - instructions/*.md に同様の参照追加
+      
+      
+      Phase 4: 検証（足軽7-8）
+      Phase 4: 検証（足軽7-8）
+        - 新規エージェントが理解できるか確認
+        - 新規エージェントが理解できるか確認
+        - 誤解の余地がないか検証
+        - 誤解の余地がないか検証
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ .github/copilot-instructions.md 完成（200行以内）
+      ✅ .github/copilot-instructions.md 完成（200行以内）
+      ✅ 全体像が一目で分かる
+      ✅ 全体像が一目で分かる
+      ✅ 報告プロトコルが明確
+      ✅ 報告プロトコルが明確
+      ✅ 既存ファイルからの参照追加
+      ✅ 既存ファイルからの参照追加
+      ✅ 勘違いが起こらない設計
+      ✅ 勘違いが起こらない設計
+      
+      
+      【備考】
+      【備考】
+      これは今後の全ての誤解を防ぐ「憲法」となる。
+      これは今後の全ての誤解を防ぐ「憲法」となる。
+      最優先で実装せよ。
+      最優先で実装せよ。
+
+
+  - id: cmd_021
+  - id: cmd_021
+    timestamp: "2026-01-29T17:06:32"
+    timestamp: "2026-01-29T17:06:32"
+    command: "cmd_020を修正せよ - copilot-instructions.mdの目的を訂正"
+    command: "cmd_020を修正せよ - copilot-instructions.mdの目的を訂正"
+    project: multi-agent-shogun
+    project: multi-agent-shogun
+    priority: critical
+    priority: critical
+    status: completed
+    status: completed
+    details: |
+    details: |
+      【殿の御指摘】
+      【殿の御指摘】
+      「copilot-instructions.mdはシステムの根幹を簡潔に記載し、
+      「copilot-instructions.mdはシステムの根幹を簡潔に記載し、
+      システム改修時にブレないようにするためのもので、
+      システム改修時にブレないようにするためのもので、
+      家来の振る舞いの直接的な基準ではありません」
+      家来の振る舞いの直接的な基準ではありません」
+      
+      
+      【私の誤解】
+      【私の誤解】
+      cmd_020 で「報告プロトコル」「禁止事項」など
+      cmd_020 で「報告プロトコル」「禁止事項」など
+      運用ルールを書こうとした → 間違い
+      運用ルールを書こうとした → 間違い
+      
+      
+      【正しい目的】
+      【正しい目的】
+      .github/copilot-instructions.md は:
+      .github/copilot-instructions.md は:
+      - システムの根幹・設計思想
+      - システムの根幹・設計思想
+      - プロジェクトの本質
+      - プロジェクトの本質
+      - 改修時の判断基準（北極星）
+      - 改修時の判断基準（北極星）
+      - 変えてはいけない核心
+      - 変えてはいけない核心
+      
+      
+      家来の振る舞いは instructions/*.md に書く。
+      家来の振る舞いは instructions/*.md に書く。
+      
+      
+      【記載すべき内容】
+      【記載すべき内容】
+      
+      
+      1. プロジェクトの本質（3-5行）
+      1. プロジェクトの本質（3-5行）
+         「殿が適当に指示 → 自動並列解決」
+         「殿が適当に指示 → 自動並列解決」
+         これがmulti-agent-shogunの本質
+         これがmulti-agent-shogunの本質
+      
+      
+      2. 設計哲学
+      2. 設計哲学
+         - なぜ戦国時代の階層構造なのか
+         - なぜ戦国時代の階層構造なのか
+         - なぜ並列実行なのか
+         - なぜ並列実行なのか
+         - なぜYAML通信なのか
+         - なぜYAML通信なのか
+      
+      
+      3. 変えてはいけない核心
+      3. 変えてはいけない核心
+         - 階層構造（殿→将軍→家老→足軽）
+         - 階層構造（殿→将軍→家老→足軽）
+         - 並列実行（足軽8人）
+         - 並列実行（足軽8人）
+         - 指揮系統の遵守
+         - 指揮系統の遵守
+      
+      
+      4. システム改修時の判断基準
+      4. システム改修時の判断基準
+         - 「殿の手間を減らすか？」
+         - 「殿の手間を減らすか？」
+         - 「並列性を損なわないか？」
+         - 「並列性を損なわないか？」
+         - 「階層構造を乱さないか？」
+         - 「階層構造を乱さないか？」
+      
+      
+      5. GitHub Copilot CLI 完全対応
+      5. GitHub Copilot CLI 完全対応
+         - Claude Code からの移行経緯
+         - Claude Code からの移行経緯
+         - Copilot CLI の特性を活かす設計
+         - Copilot CLI の特性を活かす設計
+      
+      
+      【記載しないもの】
+      【記載しないもの】
+      ❌ 報告プロトコルの詳細（instructions/*.md に書く）
+      ❌ 報告プロトコルの詳細（instructions/*.md に書く）
+      ❌ 禁止事項リスト（instructions/*.md に書く）
+      ❌ 禁止事項リスト（instructions/*.md に書く）
+      ❌ 運用手順（docs/*.md に書く）
+      ❌ 運用手順（docs/*.md に書く）
+      ❌ コマンド例（docs/*.md に書く）
+      ❌ コマンド例（docs/*.md に書く）
+      
+      
+      【要件】
+      【要件】
+      - 100行以内（簡潔に）
+      - 100行以内（簡潔に）
+      - 哲学・思想を明確に
+      - 哲学・思想を明確に
+      - 改修者が迷わない羅針盤
+      - 改修者が迷わない羅針盤
+      - システムの「魂」を伝える
+      - システムの「魂」を伝える
+      
+      
+      【実装手順】
+      【実装手順】
+      
+      
+      Phase 1: cmd_020 を停止
+      Phase 1: cmd_020 を停止
+        - 誤った方向性のため中止
+        - 誤った方向性のため中止
+      
+      
+      Phase 2: 正しい .github/copilot-instructions.md 作成
+      Phase 2: 正しい .github/copilot-instructions.md 作成
+        - システムの根幹のみ記載
+        - システムの根幹のみ記載
+        - 100行以内
+        - 100行以内
+        - 設計思想を明確に
+        - 設計思想を明確に
+      
+      
+      Phase 3: 既存ファイルとの整理
+      Phase 3: 既存ファイルとの整理
+        - COPILOT.md: 全エージェント共通ルール
+        - COPILOT.md: 全エージェント共通ルール
+        - instructions/*.md: 各エージェントの振る舞い
+        - instructions/*.md: 各エージェントの振る舞い
+        - .github/copilot-instructions.md: システムの魂
+        - .github/copilot-instructions.md: システムの魂
+      
+      
+      【成功基準】
+      【成功基準】
+      ✅ システムの本質が明確
+      ✅ システムの本質が明確
+      ✅ 改修時の判断基準が明確
+      ✅ 改修時の判断基準が明確
+      ✅ 100行以内で簡潔
+      ✅ 100行以内で簡潔
+      ✅ 運用ルールと分離
+      ✅ 運用ルールと分離
+      ✅ 「なぜこう設計したか」が分かる
+      ✅ 「なぜこう設計したか」が分かる
+      
+      
+      【備考】
+      【備考】
+      これは「憲法」ではなく「建国の理念」。
+      これは「憲法」ではなく「建国の理念」。
+      システムの魂を伝える文書。
+      システムの魂を伝える文書。
+
+  - id: cmd_022
+    timestamp: "2026-01-29T17:16:47"
+    command: "【緊急】F001違反の根本対策を実装せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の叱責】
+      「家老が一人で仕事している 切腹ものだよ」
+      
+      【事実】
+      cmd_020, cmd_021 を家老が自分で実行。足軽に委譲せず。
+      証拠: 
+      - 足軽報告: 16:37 (最新)
+      - 家老報告: 17:10-17:11 (cmd_020_021_report.yaml)
+      → 足軽を使っていない
+      
+      【F001違反】
+      forbidden_actions:
+        - id: F001
+          action: self_execute_detailed_task
+          description: "複雑なタスクを自分で実行（足軽または浪人に委譲せよ）"
+      
+      【根本原因】
+      cmd_013, cmd_014 で「足軽優先ルール」を実装したはずが、
+      家老が守っていない。
+      
+      理由:
+      1. ルールが曖昧（「複雑なタスク」の定義不明）
+      2. 家老の判断に依存（主観的）
+      3. 強制力がない
+      
+      【根本対策】
+      
+      Phase 1: F001の定義を厳格化
+        - 「複雑なタスク」を明確化
+        - ファイル作成・編集 = 全て足軽に委譲
+        - 家老の仕事 = タスク分解・割当・確認のみ
+        - 例外なし
+      
+      Phase 2: 家老の処理フローを強制
+        ```
+        1. タスク受領
+        2. 即座に分解（足軽N人に割当）
+        3. タスクファイル作成（queue/tasks/ashigaru{N}.yaml）
+        4. 足軽を起動（scripts/notify_ashigaru.sh または task ツール）
+        5. 報告待機
+        6. 結果を統合して報告
+        ```
+        このフロー以外禁止。
+      
+      Phase 3: 自己チェック機構
+        - タスク完了時に必ず確認
+        - 「足軽を使ったか？」
+        - 使っていない → F001違反として報告
+      
+      Phase 4: instructions/karo.md に明記
+        - F001違反の罰則を明記
+        - 「切腹」を明示
+        - コンパクション後も忘れないように強調
+      
+      【実装手順】
+      この作業自体も足軽に委譲せよ。
+      
+      足軽1-2: F001定義の厳格化文書作成
+      足軽3-4: 処理フロー図作成・instructions更新
+      足軽5-6: 自己チェック機構の設計
+      足軽7-8: テスト・検証
+      
+      家老は統括のみ。自分で書くな。
+      
+      【成功基準】
+      ✅ F001の定義が明確（曖昧さゼロ）
+      ✅ 家老の処理フローが強制化
+      ✅ 自己チェック機構が機能
+      ✅ instructions/karo.md に明記
+      ✅ 次回以降、F001違反が発生しない
+      
+      【備考】
+      今回は厳重注意。次回は切腹。
+      始皇帝様の教訓を忘れるな。
+
+  - id: cmd_023
+    timestamp: "2026-01-29T17:25:38"
+    command: "【緊急】足軽3号・7号の異常を調査せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の指摘】
+      「足軽3号は謎の要求をしている 足軽7号は報告ミスってる 家老に調査させろ」
+      
+      【足軽3号の問題】
+      - ルートディレクトリ `/` へのアクセス許可要求
+      - タスク内容: Phase 2（処理フロー図作成）
+      - 原因不明（なぜルートが必要？）
+      - ask_user 使用（禁止事項違反）
+      
+      【足軽7号の問題】
+      - 「notify_karo.sh で送信完了」と報告
+      - しかし queue/reports/ashigaru7_report.yaml は 16:24（古い）
+      - 新しい報告ファイルが存在しない
+      - 報告したと言いながら報告していない
+      
+      【調査内容】
+      
+      1. 足軽3号の調査
+         - なぜルートディレクトリが必要か
+         - タスク内容との関連性
+         - 代替手段の検討
+         - 即座に解除（Escape送信）
+      
+      2. 足軽7号の調査
+         - 報告ファイルが更新されていない理由
+         - notify_karo.sh を実行したか確認
+         - 実際には何をしたのか
+         - 報告内容の妥当性確認
+      
+      3. 再割当の判断
+         - 両足軽を止めて浪人に切り替えるか
+         - 修正して続行させるか
+         - 家老が判断せよ
+      
+      【実施手順】
+      
+      Phase 1: 即座対応（家老自身）
+         - 足軽3号に Escape 送信（ask_user解除）
+         - 足軽7号の報告ファイル確認
+         - 両足軽の状態を把握
+      
+      Phase 2: 原因分析（浪人に委譲可）
+         - なぜこうなったか
+         - 再発防止策
+      
+      Phase 3: 対処
+         - タスク再割当 or 修正指示
+         - 家老が判断
+      
+      【成功基準】
+      ✅ 足軽3号の謎の要求を解決
+      ✅ 足軽7号の報告ミスを解決
+      ✅ cmd_022 のタスクが正常に進行
+      ✅ 再発防止策を確立
+      
+      【緊急性】
+      cmd_022（F001対策）が停止している。
+      即座に調査・対処せよ。
+
+  - id: cmd_024
+    timestamp: "2026-01-29T17:29:43"
+    command: "【構造変更】浪人を足軽の部下として再定義せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の御指摘】
+      「家老が浪人を呼び出すと、家老の処理が止まってマルチエージェントの効率が下がる
+      浪人の呼び出し権限を家老からはく奪し、足軽の部下として再定義せよ」
+      
+      【現在の問題】
+      家老が task ツール（浪人）を呼ぶと:
+      - 家老がブロックされる
+      - 他の足軽を管理できない
+      - 並列性が崩壊
+      - システムの本質（並列実行）に反する
+      
+      【新しい階層構造】
+      
+      Before:
+      ```
+      殿 → 将軍 → 家老 → 足軽1-8
+                       → 浪人（task ツール）
+      ```
+      
+      After:
+      ```
+      殿 → 将軍 → 家老 → 足軽1-8 → 浪人（各足軽の部下）
+      ```
+      
+      【設計思想】
+      
+      1. 家老の役割
+         - タスク分解・割当
+         - 足軽の管理・統括
+         - 浪人は一切呼ばない（禁止）
+      
+      2. 足軽の役割
+         - 割り当てられたタスク実行
+         - 単純作業は自分で実行
+         - 複雑な場合は浪人を呼ぶ（task ツール）
+      
+      3. 浪人の役割
+         - 足軽の部下
+         - 足軽が呼んだ時のみ出現
+         - 結果を足軽に返す
+         - 足軽が家老に報告
+      
+      【家老の新しいワークフロー】
+      
+      1. タスク受領
+      2. 足軽8人に分解・割当
+      3. queue/tasks/ashigaru{1-8}.yaml 作成
+      4. scripts/notify_ashigaru.sh で通知
+      5. 報告を待つ（ブロックしない、次のタスクを処理可）
+      6. 報告書を確認して統合
+      
+      浪人を呼ぶステップは削除。
+      
+      【足軽の新しいワークフロー】
+      
+      1. タスク受領
+      2. 複雑度を判断
+         - 単純: 自分で実行
+         - 複雑: 浪人を呼ぶ（task ツール）
+      3. 結果を報告書に記載
+      4. scripts/notify_karo.sh で家老に通知
+      
+      【実装内容】
+      
+      Phase 1: instructions/karo.md 修正（足軽1-2）
+        - 浪人呼び出し禁止を明記
+        - 「足軽に委譲せよ」を徹底
+        - 浪人関連の記述を全削除
+        - 新しいワークフローに更新
+      
+      Phase 2: instructions/ashigaru.md 修正（足軽3-4）
+        - 浪人呼び出し権限を追加
+        - task ツールの使い方を記載
+        - 複雑度判断の基準を明記
+        - 浪人使用時の報告方法
+      
+      Phase 3: 既存ドキュメント更新（足軽5-6）
+        - COPILOT.md の階層構造図更新
+        - .github/copilot-instructions.md 更新
+        - docs/architecture-v3-0.md 更新
+        - 新しい階層構造を反映
+      
+      Phase 4: 検証（足軽7-8）
+        - 家老が浪人を呼んでいないか確認
+        - 足軽が浪人を呼べるか確認
+        - 並列性が維持されているか確認
+      
+      【成功基準】
+      ✅ 家老の浪人呼び出し禁止（明記）
+      ✅ 足軽が浪人を呼べる（権限付与）
+      ✅ 階層構造の文書化完了
+      ✅ 家老がブロックされない
+      ✅ 並列性が維持される
+      
+      【重要な設計変更】
+      これはシステムの根幹に関わる変更。
+      .github/copilot-instructions.md にも反映せよ。
+      
+      【期待効果】
+      - 家老がブロックされない
+      - 足軽8人が完全並列動作
+      - 複雑なタスクも各足軽が独立して浪人を呼べる
+      - 真の8並列システムの実現
+      
+      【この作業自体の実行方法】
+      家老は足軽1-8に割り当てよ。
+      家老自身は浪人を呼ぶな。これが最後の浪人使用になる。
+
+  - id: cmd_025
+    timestamp: "2026-01-29T17:43:19"
+    command: "【出陣命令】pending タスクを全て実行せよ"
+    project: multi-agent-shogun
+    priority: critical
+    status: pending
+    details: |
+      【殿の御下命】
+      「出陣せよ」
+      
+      【実行内容】
+      
+      queue/shogun_to_karo.yaml の pending タスクを全て実行。
+      優先度順に処理せよ。
+      
+      【最優先タスク】
+      
+      1. cmd_023: 足軽3号・7号の異常調査（critical）
+         - 足軽3号: ルートディレクトリ要求の解決
+         - 足軽7号: 報告ミスの調査
+         - 即座対応
+      
+      2. cmd_024 の成果物展開
+         - instructions/karo.md から浪人記述を完全削除（622行削除）
+         - instructions/ashigaru.md に浪人権限追加
+         - ドキュメント更新
+         - 足軽7号の検証結果に基づき実施
+      
+      3. cmd_022: F001対策の完成
+         - Phase 1-4 の成果物を instructions に反映
+      
+      4. その他 pending タスク
+         - 優先度順に処理
+      
+      【実行方針】
+      - 全タスクを足軽に委譲
+      - 家老は浪人を一切呼ばない
+      - 並列実行を最大化
+      - 足軽8人を全員稼働させよ
+      
+      【成功基準】
+      ✅ pending タスク 0件
+      ✅ 足軽稼働率 100%
+      ✅ 家老が浪人を使用していない
+      ✅ 真の並列開発基盤として稼働
+      
+      【報告】
+      全タスク完了後、dashboard.md を更新して待機。
+      
+      出陣じゃーーー！！！

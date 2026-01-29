@@ -330,7 +330,7 @@ Agents communicate via YAML files and wake each other with tmux send-keys.
 
 ### 📸 5. Screenshot Support
 
-VSCode's Claude Code extension lets you paste screenshots to explain issues. This CLI system brings the same capability:
+GitHub Copilot CLI supports screenshot analysis. This system brings enhanced screenshot capabilities:
 
 ```
 # Configure your screenshot folder in config/settings.yaml
@@ -532,7 +532,7 @@ What happens:
 2. Karo assigns:
    - Ashigaru 1: Research GitHub Copilot
    - Ashigaru 2: Research Cursor
-   - Ashigaru 3: Research Claude Code
+   - Ashigaru 3: Research Windsurf
    - Ashigaru 4: Research Codeium
    - Ashigaru 5: Research Amazon CodeWhisperer
 3. All 5 research simultaneously
@@ -597,7 +597,7 @@ language: en   # Japanese + English translation
 │      │                                                              │
 │      ├──▶ Reset queue files and dashboard                           │
 │      │                                                              │
-│      └──▶ Launch Claude Code on all agents                          │
+│      └──▶ Launch GitHub Copilot CLI on all agents                   │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -641,7 +641,7 @@ tmux attach-session -t shogun     # Connect to give commands
 
 # Manually start Copilot CLI on specific agents
 tmux send-keys -t shogun:0 'gh copilot' Enter
-tmux send-keys -t multiagent:0.0 'gh copilot' Enter
+tmux send-keys -t multiagent:1.1 'gh copilot' Enter
 ```
 
 **Restart After Crash:**
@@ -687,7 +687,7 @@ multi-agent-shogun/
 │
 ├── memory/                   # Memory MCP storage
 ├── dashboard.md              # Real-time status overview
-└── CLAUDE.md                 # Project context for Claude
+└── COPILOT.md                # Project context for GitHub Copilot CLI
 ```
 
 </details>

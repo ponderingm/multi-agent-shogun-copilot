@@ -22,8 +22,8 @@ v3.0 では **ハイブリッド方式（足軽 + 浪人）** を採用する。
 | 項目 | v1.0 (tmux ペイン方式) | v2.0 (サブエージェント方式) | v3.0 (ハイブリッド方式) |
 |------|------------------------|----------------------------|------------------------|
 | **将軍** | tmux shogun:0 | tmux shogun:0 | tmux shogun:0 (変更なし) |
-| **家老** | tmux multiagent:0.0 | tmux multiagent:0.0 | tmux multiagent:0.0 (変更なし) |
-| **足軽** | tmux multiagent:0.1-8 (常駐) | なし（廃止） | tmux multiagent:0.1-8 (常駐、メイン) |
+| **家老** | tmux multiagent:1.1 | tmux multiagent:1.1 | tmux multiagent:1.1 (変更なし) |
+| **足軽** | tmux multiagent:1.2-9 (常駐) | なし（廃止） | tmux multiagent:1.2-9 (常駐、メイン) |
 | **浪人** | なし | task ツール（唯一の実働部隊） | task ツール（フォールバック） |
 | **通信** | YAML + send-keys | task ツール + YAML | YAML + send-keys (足軽) + task ツール (浪人) |
 | **並列実行** | 可能（最大8並列） | 可能（無制限） | 可能（足軽8 + 浪人無制限） |
@@ -45,7 +45,7 @@ v3.0 では **ハイブリッド方式（足軽 + 浪人）** を採用する。
        ▼
 ┌──────────────┐
 │    KARO      │ ← 家老（タスク管理・実行）
-│   (家老)     │    tmux multiagent:0.0
+│   (家老)     │    tmux multiagent:1.1
 └──┬───────┬───┘
    │       │
    │       └─────────────┐
@@ -55,11 +55,11 @@ v3.0 では **ハイブリッド方式（足軽 + 浪人）** を採用する。
 │ ASHIGARU (足軽) │  │  RONIN (浪人)   │
 │ 常駐実働部隊    │  │  一時傭兵        │
 ├────────────────┤  ├────────────────┤
-│ multiagent:0.1 │  │ task ツール起動 │
-│ multiagent:0.2 │  │ ┌───┐ ┌───┐   │
-│ multiagent:0.3 │  │ │ 1 │ │ 2 │   │
+│ multiagent:1.2 │  │ task ツール起動 │
+│ multiagent:1.3 │  │ ┌───┐ ┌───┐   │
+│ multiagent:1.4 │  │ │ 1 │ │ 2 │   │
 │ ...            │  │ └───┘ └───┘   │
-│ multiagent:0.8 │  │  動的召喚       │
+│ multiagent:1.9 │  │  動的召喚       │
 └────────────────┘  └────────────────┘
    ↓ send-keys        ↓ task結果
 queue/tasks/*.yaml    queue/reports/ronin*.yaml
@@ -203,12 +203,12 @@ task3: 不足ファイル洗い出し（explore）
 ```
 
 ### ステップ3: ドキュメント更新
-- CLAUDE.md に新アーキテクチャ説明追加
+- COPILOT.md に新アーキテクチャ説明追加
 - README.md にサブエージェント方式の説明追加
 
 ### ステップ4: 旧ファイルの整理（将来）
 - queue/tasks/*.yaml は削除可能（緊急時のため保留）
-- tmux multiagent:0.1-8 ペインは削除可能（保留）
+- tmux multiagent:1.2-9 ペインは削除可能（保留）
 
 ---
 
@@ -249,7 +249,7 @@ task3: 不足ファイル洗い出し（explore）
 |--------|----------|
 | 手動起動 | マルチエージェント性能が著しく低下 |
 | バッチ実行 | `gh copilot` はバッチモード未対応 |
-| Claude併用 | ツール混在で管理複雑化 |
+| 他AIツール併用 | ツール混在で管理複雑化 |
 | ポーリング | API代金が大幅増加 |
 
 ---
@@ -259,7 +259,7 @@ task3: 不足ファイル洗い出し（explore）
 - [x] アーキテクチャ設計書作成
 - [ ] instructions/karo.md 改訂
 - [ ] 動作検証（3タスク並列実行）
-- [ ] CLAUDE.md 更新
+- [ ] COPILOT.md 更新
 - [ ] README.md 更新
 
 ---

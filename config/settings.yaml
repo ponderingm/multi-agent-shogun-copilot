@@ -1,34 +1,188 @@
+# ============================================================
 # multi-agent-shogun 設定ファイル
+# Version: 3.0.0
+# Last Updated: 2026-01-28
+# ============================================================
 
-# AI Agent Setting
-# claude: Claude Code (legacy)
-# copilot: GitHub Copilot CLI (new)
+# ------------------------------------------------------------
+# エージェント設定
+# ------------------------------------------------------------
 agent:
-  tool: "copilot"  # copilot | claude
+  # 使用するAIツール
+  # copilot: GitHub Copilot CLI (推奨)
+  # claude: Claude Code (legacy)
+  tool: "copilot"
+  
+  # エージェント階層構成
+  hierarchy:
+    shogun: "tmux shogun:0"      # 将軍（プロジェクト統括）
+    karo: "tmux multiagent:0.0"  # 家老（タスク管理）
+    ashigaru_count: 8            # 足軽数（サブエージェント）
 
+# ------------------------------------------------------------
 # 言語設定
+# ------------------------------------------------------------
 # ja: 日本語（戦国風日本語のみ、併記なし）
-# en: 英語（戦国風日本語 + 英訳併記）
-# その他の言語コード（es, zh, ko, fr, de 等）も対応
+# ja以外: 戦国風日本語 + 指定言語の翻訳を併記
+# 対応言語: en, es, zh, ko, fr, de 等
 language: ja
 
+# ------------------------------------------------------------
 # スキル設定
+# ------------------------------------------------------------
 skill:
-  # スキル保存先（生成されたスキルはここに保存）
+  # グローバルスキル保存先（全プロジェクト共有）
   # Copilot CLI環境では ~/.copilot/skills/ を推奨
-  save_path: "~/.copilot/skills/shogun-generated/"
-
+  global_path: "~/.copilot/skills/shogun-generated/"
+  
   # ローカルスキル保存先（このプロジェクト専用）
-  local_path: "~/multi-agent-shogun/skills/"
+  local_path: "skills/"
+  
+  # スキル自動ロード（起動時に自動読込）
+  auto_load: true
+  
+  # スキル化閾値（何回以上繰り返したらスキル化を提案するか）
+  suggestion_threshold: 2
 
-# スクリーンショット設定
-screenshot:
-  # Windows側パス（参考用）
-  windows_path: "C:\\Users\\{{USERNAME}}\\Pictures\\Screenshots"
-  # WSL側パス（実際に使用）
-  path: "/mnt/c/Users/{{USERNAME}}/Pictures/Screenshots"
+# ------------------------------------------------------------
+# パス設定
+# ------------------------------------------------------------
+paths:
+  # スクリーンショット
+  screenshot:
+    # Windows側パス（参考用）
+    windows: "C:\\Users\\{{USERNAME}}\\Pictures\\Screenshots"
+    # WSL側パス（実際に使用）
+    wsl: "/mnt/c/Users/{{USERNAME}}/Pictures/Screenshots"
+  
+  # ログ
+  logs: "logs/"
+  
+  # キュー（指示・報告ファイル）
+  queue:
+    root: "queue/"
+    tasks: "queue/tasks/"
+    reports: "queue/reports/"
+  
+  # ステータス
+  status: "status/"
+  
+  # コンテキスト（会話履歴）
+  context: "context/"
+  
+  # メモリ（永続化データ）
+  memory: "memory/"
 
+# ------------------------------------------------------------
 # ログ設定
+# ------------------------------------------------------------
 logging:
-  level: info  # debug | info | warn | error
-  path: "~/multi-agent-shogun/logs/"
+  # ログレベル: debug | info | warn | error
+  level: info
+  
+  # ログ保存先
+  path: "logs/"
+  
+  # ログローテーション
+  rotation:
+    enabled: true
+    max_size_mb: 10
+    max_files: 30
+  
+  # エージェント別ログ
+  per_agent: true
+
+# ------------------------------------------------------------
+# 通信設定
+# ------------------------------------------------------------
+communication:
+  # ポーリング禁止（API代金節約）
+  polling_enabled: false
+  
+  # 通知方法: tmux send-keys
+  notification:
+    method: "tmux_send_keys"
+    # Enter キー使用（C-m 禁止）
+    use_enter: true
+  
+  # 報告ファイル更新間隔（秒）
+  report_update_interval: 5
+
+# ------------------------------------------------------------
+# ダッシュボード設定
+# ------------------------------------------------------------
+dashboard:
+  # ダッシュボードファイル
+  path: "dashboard.md"
+  
+  # 自動更新（家老の責任）
+  auto_update: true
+  
+  # 更新間隔（秒）
+  update_interval: 10
+
+# ------------------------------------------------------------
+# MCP（Model Context Protocol）設定
+# ------------------------------------------------------------
+mcp:
+  # MCP設定ファイル
+  config_path: "config/mcp-config.json"
+  
+  # 遅延ロード（使用前に ToolSearch で検索）
+  lazy_load: true
+  
+  # 導入済みMCPサーバー
+  servers:
+    - memory              # Knowledge graph-based persistent memory
+    - notion              # Official Notion MCP server
+    - playwright          # Browser automation and E2E testing
+    - sequential-thinking # Sequential thinking framework
+
+# ------------------------------------------------------------
+# プロジェクト設定
+# ------------------------------------------------------------
+projects:
+  # プロジェクト設定ファイル
+  config_path: "config/projects.yaml"
+  
+  # デフォルト優先度
+  default_priority: "medium"
+  
+  # デフォルトステータス
+  default_status: "active"
+
+# ------------------------------------------------------------
+# セキュリティ設定
+# ------------------------------------------------------------
+security:
+  # 機密情報のコミット禁止
+  prevent_secret_commit: true
+  
+  # 許可されたファイルパターン
+  allowed_patterns:
+    - "*.md"
+    - "*.yaml"
+    - "*.json"
+    - "*.sh"
+    - "*.py"
+  
+  # 禁止パターン
+  forbidden_patterns:
+    - "*.key"
+    - "*.pem"
+    - "*secret*"
+    - "*password*"
+    - ".env"
+
+# ------------------------------------------------------------
+# 実験的機能
+# ------------------------------------------------------------
+experimental:
+  # 並列タスク実行
+  parallel_tasks: true
+  
+  # 自動スキル生成
+  auto_skill_generation: false
+  
+  # AIレビュー
+  ai_code_review: false

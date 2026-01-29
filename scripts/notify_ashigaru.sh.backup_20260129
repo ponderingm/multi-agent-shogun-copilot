@@ -1,0 +1,58 @@
+#!/bin/bash
+# ============================================================
+# notify_ashigaru.sh - 家老から足軽への確実な通知スクリプト
+# ============================================================
+# 
+# 用途:
+#   queue/tasks/ashigaru{N}.yaml に指示を書いた後、
+#   指定した足軽ペインに確実にメッセージを送って起こす
+#
+# 使用例:
+#   bash scripts/notify_ashigaru.sh 1
+#   bash scripts/notify_ashigaru.sh 2 "カスタムメッセージ"
+#
+# 引数:
+#   $1: 足軽番号（1-8）【必須】
+#   $2: カスタムメッセージ（省略可）
+#
+# 仕様（v4.1: 2回の C-m 送信方式 + 延長待機）:
+#   - Copilot CLI は専用の入力インターフェース
+#   - 1回目の C-m: 入力欄にテキストを入れる
+#   - 1.0秒待機: 入力処理を待つ（v4.1: 0.2→1.0秒に延長）
+#   - 2回目の C-m: 入力を確定してメッセージを送信（キューに追加）
+# ============================================================
+
+if [ -z "$1" ]; then
+    echo "使用法: $0 <足軽番号(1-8)> [メッセージ]" >&2
+    exit 1
+fi
+
+ASHIGARU_NUM="$1"
+TARGET_PANE="multiagent:1.$((ASHIGARU_NUM + 1))"
+DEFAULT_MESSAGE="queue/tasks/ashigaru${ASHIGARU_NUM}.yaml に新しい指示がある。確認して実行せよ。"
+MESSAGE="${2:-$DEFAULT_MESSAGE}"
+
+# 足軽番号の妥当性チェック
+if [ "$ASHIGARU_NUM" -lt 1 ] || [ "$ASHIGARU_NUM" -gt 8 ]; then
+    echo "エラー: 足軽番号は 1-8 の範囲で指定してください" >&2
+    exit 1
+fi
+
+# ターゲットペインが存在するか確認
+if ! tmux list-panes -t "$TARGET_PANE" &>/dev/null; then
+    echo "エラー: ペイン $TARGET_PANE が存在しません" >&2
+    exit 1
+fi
+
+# メッセージ送信（2段階方式）
+# 1. テキストを入力欄に送る
+tmux send-keys -t "$TARGET_PANE" "$MESSAGE" C-m
+
+# 2. スリープ（Copilot CLI の入力処理を待つ）
+# v4.1: 0.2秒では処理が間に合わないため1.0秒に延長
+sleep 1.0
+
+# 3. Enter を送ってメッセージを確定（キューに追加）
+tmux send-keys -t "$TARGET_PANE" C-m
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] 足軽$ASHIGARU_NUM に通知完了: $MESSAGE"

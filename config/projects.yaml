@@ -1,17 +1,76 @@
+# ============================================================
+# multi-agent-shogun プロジェクト設定
+# Version: 3.0.0
+# Last Updated: 2026-01-28
+# ============================================================
+
+# プロジェクト一覧
+# 各プロジェクトは以下の構造を持つ：
+# - id: プロジェクト識別子（必須、一意）
+# - name: プロジェクト名（必須）
+# - path: プロジェクトパス（必須）
+# - priority: 優先度（high | medium | low）
+# - status: ステータス（active | paused | completed | archived）
+# - notion_url: Notion連携URL（任意）
+# - description: プロジェクト説明（任意）
+# - tags: タグ（任意、配列）
+# - created_at: 作成日時（任意、ISO 8601形式）
+# - updated_at: 更新日時（任意、ISO 8601形式）
+
 projects:
+  # ------------------------------------------------------------
+  # サンプルプロジェクト（テンプレート）
+  # ------------------------------------------------------------
   - id: sample_project
     name: "Sample Project"
     path: "/mnt/c/Projects/Sample"
-    priority: high
+    priority: medium
     status: active
+    tags:
+      - sample
+      - template
+    description: |
+      新規プロジェクト追加時のテンプレート。
+      このプロジェクトを複製して使用せよ。
 
+  # ------------------------------------------------------------
+  # ピタキャス（実プロジェクト）
+  # ------------------------------------------------------------
   - id: pitacas
     name: "ピタキャス - タレントキャスティング支援AI"
     path: "/mnt/c/tools/pitacas"
     priority: high
     status: active
     notion_url: "https://www.notion.so/AI-2dcae6e4037981c98634fdaad21f0daa"
+    tags:
+      - ai
+      - saas
+      - casting
+      - typescript
     description: |
       キャスティング業界向けAI×SaaSプラットフォーム。
       タレント検索・リスト作成の自動化により、従来半日かかっていた作業を10分で提出物化。
       キラーフィーチャー: Surprise-but-Right（意外なのに納得）提案
+    tech_stack:
+      - TypeScript
+      - React
+      - Node.js
+      - PostgreSQL
+      - OpenAI API
+    created_at: "2026-01-28T00:00:00Z"
+    updated_at: "2026-01-28T00:00:00Z"
+
+# ------------------------------------------------------------
+# プロジェクトステータス定義
+# ------------------------------------------------------------
+# active: 現在進行中
+# paused: 一時停止中
+# completed: 完了
+# archived: アーカイブ済み（参照のみ）
+
+# ------------------------------------------------------------
+# 優先度定義
+# ------------------------------------------------------------
+# high: 最優先（殿の命令、緊急対応）
+# medium: 通常優先度
+# low: 後回し可能

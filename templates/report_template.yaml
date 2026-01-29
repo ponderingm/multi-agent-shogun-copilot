@@ -1,0 +1,44 @@
+# 報告書テンプレート
+# 足軽/浪人が家老に提出する報告書の標準フォーマット
+
+worker_id: null         # 必須: 作業者ID（例: ashigaru1, ronin1）
+task_id: null           # 必須: タスクID（例: subtask_001）
+parent_task: null       # 任意: 親タスクID（例: cmd_001）
+timestamp: null         # 必須: 報告時刻（ISO8601形式: 2026-01-29T14:11:21）
+status: null            # 必須: 作業状態（done | in_progress | blocked | failed）
+
+# 実行結果（必須）
+result:
+  summary: null         # 必須: 結果要約（1行で簡潔に）
+  
+  # 成功時の詳細
+  details: null         # 詳細説明（複数行可）
+  created_files: []     # 作成したファイルのリスト
+  modified_files: []    # 修正したファイルのリスト
+  deleted_files: []     # 削除したファイルのリスト
+  
+  # 失敗時の詳細
+  error_message: null   # エラーメッセージ
+  error_details: null   # エラー詳細
+  blockers: []          # ブロッカー要因のリスト
+  
+  # その他
+  notes: null           # 補足情報
+  verification: null    # 検証結果
+  backup_info: null     # バックアップ情報
+
+# スキル化候補（必須）
+skill_candidate:
+  found: false          # 必須: スキル化候補があるか（true | false）
+  name: null            # 候補名
+  description: null     # 候補の説明
+  reason: null          # スキル化候補とする理由、または対象外の理由
+  score: null           # 任意: スコア（1-20、高いほど有用）
+  requirements: []      # 任意: スキル化に必要な事項
+
+# 次のアクションが必要な場合
+next_action:
+  required: false       # 必須: 次のアクションが必要か（true | false）
+  description: null     # アクション内容
+  assignee: null        # 担当者（例: karo, shogun, lord）
+  priority: null        # 優先度（critical | high | normal | low）

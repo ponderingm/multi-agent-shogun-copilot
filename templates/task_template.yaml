@@ -1,0 +1,27 @@
+# タスク割当テンプレート
+# 家老が足軽に割り当てるタスクの標準フォーマット
+
+task_id: null           # 必須: タスク識別子（例: subtask_001, ronin_001）
+parent_task: null       # 任意: 親タスクのID（例: cmd_001）
+assigned_to: null       # 必須: 割当先（例: ashigaru1, ronin1）
+timestamp: null         # 必須: 割当時刻（ISO8601形式: 2026-01-29T13:29:40）
+status: null            # 必須: ステータス（assigned | in_progress | completed | failed）
+priority: null          # 必須: 優先度（critical | high | normal | low）
+
+mission: |              # 必須: 任務内容（複数行可）
+  【任務概要】
+  何をすべきかを明確に記載。
+  
+  【調査/実行内容】
+  - 具体的な手順1
+  - 具体的な手順2
+  
+  【成果物】
+  - 期待される成果物を明記
+  - 報告先: queue/reports/{worker_id}_report.yaml
+
+# 任意フィールド
+target_path: null       # 対象ファイル/ディレクトリのパス
+constraints: null       # 制約事項（既存ファイルを壊さない、後方互換性維持 等）
+deadline: null          # 期限（ISO8601形式）
+notes: null             # 補足情報

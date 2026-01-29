@@ -7,27 +7,44 @@
 #   ./shutsujin_departure.sh -s        # セットアップのみ（Claude起動なし）
 #   ./shutsujin_departure.sh -h        # ヘルプ表示
 
-set -e
+set -euo pipefail
 
 # スクリプトのディレクトリを取得
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-# 言語設定を読み取り（デフォルト: ja）
-LANG_SETTING="ja"
-if [ -f "./config/settings.yaml" ]; then
-    LANG_SETTING=$(grep "^language:" ./config/settings.yaml 2>/dev/null | awk '{print $2}' || echo "ja")
+# 共通関数を読み込み（存在する場合）
+if [ -f "./scripts/common_functions.sh" ]; then
+    # shellcheck source=scripts/common_functions.sh
+    source "./scripts/common_functions.sh"
 fi
 
-# 色付きログ関数（戦国風）
-log_info() {
-    echo -e "\033[1;33m【報】\033[0m $1"
-}
+# 言語設定を読み取り（デフォルト: ja）
+if command -v get_language_setting &>/dev/null; then
+    LANG_SETTING=$(get_language_setting)
+else
+    LANG_SETTING="ja"
+    if [ -f "./config/settings.yaml" ]; then
+        LANG_SETTING=$(grep "^language:" ./config/settings.yaml 2>/dev/null | awk '{print $2}' | tr -d '\r' || echo "ja")
+    fi
+fi
 
-log_success() {
-    echo -e "\033[1;32m【成】\033[0m $1"
-}
+# 色付きログ関数（戦国風）- 共通関数が未読み込みの場合のフォールバック
+if ! command -v log_info &>/dev/null; then
+    log_info() {
+        echo -e "\033[1;33m【報】\033[0m $1"
+    }
+    
+    log_success() {
+        echo -e "\033[1;32m【成】\033[0m $1"
+    }
+    
+    log_error() {
+        echo -e "\033[1;31m【誤】\033[0m $1"
+    }
+fi
 
+# 戦闘専用ログ
 log_war() {
     echo -e "\033[1;31m【戦】\033[0m $1"
 }
@@ -219,7 +236,13 @@ log_success "✅ 陣払い完了"
 # STEP 3: ダッシュボード初期化
 # ═══════════════════════════════════════════════════════════════════════════════
 log_info "📊 戦況報告板を初期化中..."
-TIMESTAMP=$(date "+%Y-%m-%d %H:%M")
+
+# タイムスタンプ取得（共通関数を優先）
+if command -v get_timestamp &>/dev/null; then
+    TIMESTAMP=$(get_timestamp)
+else
+    TIMESTAMP=$(date "+%Y-%m-%d %H:%M")
+fi
 
 if [ "$LANG_SETTING" = "ja" ]; then
     # 日本語のみ
@@ -290,21 +313,38 @@ log_war "⚔️ 家老・足軽の陣を構築中（9名配備）..."
 # 最初のペイン作成
 tmux new-session -d -s multiagent -n "agents"
 
+# -----------------------------------------------------------------------------
+# Tmux設定検出 (実態から取得)
+# -----------------------------------------------------------------------------
+# 作成したセッションの実際のウィンドウインデックスを取得
+BASE_INDEX=$(tmux list-windows -t multiagent -F "#{window_index}" | head -n 1 | tr -d '\r')
+if [[ -z "$BASE_INDEX" ]]; then BASE_INDEX=0; fi
+
+# 作成したウィンドウの実際のペインベースインデックスを取得（最小値）
+PANE_BASE_INDEX=$(tmux list-panes -t "multiagent:${BASE_INDEX}" -F "#{pane_index}" | sort -n | head -n 1 | tr -d '\r')
+if [[ -z "$PANE_BASE_INDEX" ]]; then PANE_BASE_INDEX=0; fi
+
+
+# レイアウト構築用の基準インデックス
+IDX_0=$((PANE_BASE_INDEX + 0))
+IDX_3=$((PANE_BASE_INDEX + 3))
+IDX_6=$((PANE_BASE_INDEX + 6))
+
 # 3x3グリッド作成（合計9ペイン）
 # 最初に3列に分割
-tmux split-window -h -t "multiagent:0"
-tmux split-window -h -t "multiagent:0"
+tmux split-window -h -t "multiagent:${BASE_INDEX}"
+tmux split-window -h -t "multiagent:${BASE_INDEX}"
 
 # 各列を3行に分割
-tmux select-pane -t "multiagent:0.0"
+tmux select-pane -t "multiagent:${BASE_INDEX}.${IDX_0}"
 tmux split-window -v
 tmux split-window -v
 
-tmux select-pane -t "multiagent:0.3"
+tmux select-pane -t "multiagent:${BASE_INDEX}.${IDX_3}"
 tmux split-window -v
 tmux split-window -v
 
-tmux select-pane -t "multiagent:0.6"
+tmux select-pane -t "multiagent:${BASE_INDEX}.${IDX_6}"
 tmux split-window -v
 tmux split-window -v
 
@@ -313,8 +353,9 @@ PANE_TITLES=("karo" "ashigaru1" "ashigaru2" "ashigaru3" "ashigaru4" "ashigaru5" 
 PANE_COLORS=("1;31" "1;34" "1;34" "1;34" "1;34" "1;34" "1;34" "1;34" "1;34")  # karo: 赤, ashigaru: 青
 
 for i in {0..8}; do
-    tmux select-pane -t "multiagent:0.$i" -T "${PANE_TITLES[$i]}"
-    tmux send-keys -t "multiagent:0.$i" "cd $(pwd) && export PS1='(\[\033[${PANE_COLORS[$i]}m\]${PANE_TITLES[$i]}\[\033[0m\]) \[\033[1;32m\]\w\[\033[0m\]\$ ' && clear" Enter
+    P_IDX=$((i + PANE_BASE_INDEX))
+    tmux select-pane -t "multiagent:${BASE_INDEX}.${P_IDX}" -T "${PANE_TITLES[$i]}"
+    tmux send-keys -t "multiagent:${BASE_INDEX}.${P_IDX}" "cd $(pwd) && export PS1='(\[\033[${PANE_COLORS[$i]}m\]${PANE_TITLES[$i]}\[\033[0m\]) \[\033[1;32m\]\w\[\033[0m\]\$ ' && clear" Enter
 done
 
 log_success "  └─ 家老・足軽の陣、構築完了"
@@ -326,7 +367,7 @@ echo ""
 log_war "👑 将軍の本陣を構築中..."
 tmux new-session -d -s shogun
 tmux send-keys -t shogun "cd $(pwd) && export PS1='(\[\033[1;35m\]将軍\[\033[0m\]) \[\033[1;32m\]\w\[\033[0m\]\$ ' && clear" Enter
-tmux select-pane -t shogun:0.0 -P 'bg=#002b36'  # 将軍の Solarized Dark
+tmux select-pane -t "shogun:${BASE_INDEX}.${PANE_BASE_INDEX}" -P 'bg=#002b36'  # 将軍の Solarized Dark
 
 log_success "  └─ 将軍の本陣、構築完了"
 echo ""
@@ -371,8 +412,9 @@ if [ "$SETUP_ONLY" = false ]; then
 
     # 家老 + 足軽（9ペイン）
     for i in {0..8}; do
-        tmux send-keys -t "multiagent:0.$i" "$AGENT_CMD"
-        tmux send-keys -t "multiagent:0.$i" Enter
+        P_IDX=$((i + PANE_BASE_INDEX))
+        tmux send-keys -t "multiagent:${BASE_INDEX}.${P_IDX}" "$AGENT_CMD"
+        tmux send-keys -t "multiagent:${BASE_INDEX}.${P_IDX}" Enter
     done
     log_info "  └─ 家老・足軽、召喚完了"
 
@@ -462,17 +504,18 @@ NINJA_EOF
     # 家老に指示書を読み込ませる
     sleep 2
     log_info "  └─ 家老に指示書を伝達中..."
-    tmux send-keys -t "multiagent:0.0" "instructions/karo.md を読んで役割を理解せよ。"
+    tmux send-keys -t "multiagent:${BASE_INDEX}.${IDX_0}" "instructions/karo.md を読んで役割を理解せよ。"
     sleep 0.5
-    tmux send-keys -t "multiagent:0.0" Enter
+    tmux send-keys -t "multiagent:${BASE_INDEX}.${IDX_0}" Enter
 
     # 足軽に指示書を読み込ませる（1-8）
     sleep 2
     log_info "  └─ 足軽に指示書を伝達中..."
     for i in {1..8}; do
-        tmux send-keys -t "multiagent:0.$i" "instructions/ashigaru.md を読んで役割を理解せよ。汝は足軽${i}号である。"
+        P_IDX=$((i + PANE_BASE_INDEX))
+        tmux send-keys -t "multiagent:${BASE_INDEX}.${P_IDX}" "instructions/ashigaru.md を読んで役割を理解せよ。汝は足軽${i}号である。"
         sleep 0.3
-        tmux send-keys -t "multiagent:0.$i" Enter
+        tmux send-keys -t "multiagent:${BASE_INDEX}.${P_IDX}" Enter
         sleep 0.5
     done
 
@@ -541,7 +584,8 @@ if [ "$SETUP_ONLY" = true ]; then
     echo "  │                                                          │"
     echo "  │  # 家老・足軽を一斉召喚                                   │"
     echo "  │  for i in {0..8}; do \\                                   │"
-    echo "  │    tmux send-keys -t multiagent:0.\$i \\                   │"
+    echo "  │    P_IDX=\$((i + ${PANE_BASE_INDEX}))                        │"
+    echo "  │    tmux send-keys -t multiagent:${BASE_INDEX}.\$P_IDX \\       │"
     echo "  │      '$AGENT_CMD' Enter                                  │"
     echo "  │  done                                                    │"
     echo "  └──────────────────────────────────────────────────────────┘"
